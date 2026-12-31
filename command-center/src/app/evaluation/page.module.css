@@ -1,0 +1,499 @@
+.container {
+  width: 100%;
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: 36px 40px 48px;
+  color: var(--text-primary);
+}
+
+/* HEADER */
+
+.heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 32px;
+}
+
+.eyebrow {
+  margin-bottom: 12px;
+  color: var(--gold);
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 2px;
+}
+
+.heading h1 {
+  margin: 0;
+  font-size: 30px;
+  font-weight: 500;
+  letter-spacing: -0.8px;
+}
+
+.heading p {
+  max-width: 650px;
+  margin: 9px 0 0;
+  color: var(--text-secondary);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.primaryButton {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 17px;
+  border: 1px solid rgba(182, 154, 98, 0.42);
+  border-radius: 5px;
+  background: rgba(182, 154, 98, 0.1);
+  color: var(--gold-light);
+  font-size: 12px;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.primaryButton:hover {
+  border-color: var(--gold);
+  background: rgba(182, 154, 98, 0.2);
+}
+
+.primaryButton span {
+  font-size: 19px;
+}
+
+/* STATISTICS */
+
+.statsGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 38px;
+}
+
+.statCard {
+  position: relative;
+  overflow: hidden;
+  min-height: 132px;
+  padding: 20px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: linear-gradient(
+    145deg,
+    rgba(25, 24, 21, 0.95),
+    rgba(15, 15, 14, 0.98)
+  );
+}
+
+.statCard::after {
+  position: absolute;
+  right: -25px;
+  bottom: -45px;
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  background: rgba(182, 154, 98, 0.035);
+  filter: blur(25px);
+  content: "";
+}
+
+.statTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--text-secondary);
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 9px;
+  letter-spacing: 1.1px;
+}
+
+.statIcon {
+  color: var(--gold-muted);
+  font-size: 17px;
+}
+
+.statValue {
+  margin-top: 17px;
+  color: var(--text-primary);
+  font-size: 30px;
+  font-weight: 500;
+  letter-spacing: -1px;
+}
+
+.statFooter {
+  margin-top: 5px;
+  color: var(--text-muted);
+  font-size: 10px;
+}
+
+/* SECTION HEADINGS */
+
+.sectionHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 19px;
+}
+
+.sectionHeading h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.sectionHeading p {
+  margin: 6px 0 0;
+  color: var(--text-secondary);
+  font-size: 11px;
+}
+
+.periodBadge,
+.componentCount {
+  padding: 7px 10px;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  color: var(--gold);
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 8px;
+  letter-spacing: 1px;
+  white-space: nowrap;
+}
+
+/* PERFORMANCE OVERVIEW */
+
+.performanceSection {
+  margin-bottom: 38px;
+}
+
+.performanceGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.performanceCard {
+  padding: 19px;
+  border: 1px solid rgba(182, 154, 98, 0.15);
+  border-radius: 5px;
+  background: linear-gradient(
+    145deg,
+    rgba(24, 23, 20, 0.95),
+    rgba(15, 15, 14, 0.98)
+  );
+}
+
+.performanceTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.performanceTop span {
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.performanceTop strong {
+  color: var(--gold-light);
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.progressTrack {
+  width: 100%;
+  height: 5px;
+  margin-top: 17px;
+  overflow: hidden;
+  border-radius: 5px;
+  background: #292720;
+}
+
+.progressTrack > div {
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #77613b, #c4a66a);
+  box-shadow: 0 0 9px rgba(182, 154, 98, 0.2);
+}
+
+.accuracyBar {
+  width: 94.6%;
+}
+
+.reasoningBar {
+  width: 93.2%;
+}
+
+.reliabilityBar {
+  width: 96.8%;
+}
+
+.qualityBar {
+  width: 91.7%;
+}
+
+.performanceCard p {
+  margin: 11px 0 0;
+  color: var(--text-muted);
+  font-size: 10px;
+}
+
+/* EVALUATION COMPONENTS */
+
+.evaluatorsSection {
+  margin-bottom: 38px;
+}
+
+.evaluatorGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.evaluatorCard {
+  min-width: 0;
+  padding: 19px;
+  border: 1px solid rgba(182, 154, 98, 0.14);
+  border-radius: 5px;
+  background: linear-gradient(
+    150deg,
+    rgba(24, 23, 20, 0.95),
+    rgba(15, 15, 14, 0.98)
+  );
+  transition: border-color 0.2s ease;
+}
+
+.evaluatorCard:hover {
+  border-color: rgba(182, 154, 98, 0.35);
+}
+
+.evaluatorIcon {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border: 1px solid rgba(182, 154, 98, 0.25);
+  border-radius: 5px;
+  background: rgba(182, 154, 98, 0.07);
+  color: var(--gold-light);
+  font-size: 19px;
+}
+
+.evaluatorCard h3 {
+  margin: 17px 0 8px;
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.evaluatorCard > p {
+  min-height: 48px;
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 10px;
+  line-height: 1.7;
+}
+
+.evaluatorMetrics {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 17px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(182, 154, 98, 0.12);
+}
+
+.evaluatorMetrics div {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.evaluatorMetrics span {
+  color: var(--text-muted);
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 7px;
+  letter-spacing: 0.5px;
+}
+
+.evaluatorMetrics strong {
+  color: var(--gold-light);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+/* EVALUATION HISTORY */
+
+.historySection {
+  margin-bottom: 24px;
+}
+
+.viewAllButton {
+  padding: 7px 0;
+  border: none;
+  background: transparent;
+  color: var(--gold-light);
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.viewAllButton:hover {
+  color: #ffffff;
+}
+
+.tableWrapper {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: rgba(15, 15, 14, 0.8);
+}
+
+.evaluationTable {
+  width: 100%;
+  min-width: 950px;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.evaluationTable thead {
+  background: rgba(182, 154, 98, 0.045);
+}
+
+.evaluationTable th {
+  padding: 14px 15px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text-muted);
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 8px;
+  font-weight: 500;
+  letter-spacing: 0.8px;
+  white-space: nowrap;
+}
+
+.evaluationTable td {
+  padding: 15px;
+  border-bottom: 1px solid rgba(182, 154, 98, 0.08);
+  color: var(--text-secondary);
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.evaluationTable tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.evaluationTable tbody tr:hover {
+  background: rgba(182, 154, 98, 0.035);
+}
+
+.evaluationId {
+  color: var(--gold-muted) !important;
+  font-family: var(--font-geist-mono), monospace;
+  font-size: 9px !important;
+}
+
+.agentName {
+  color: var(--text-primary) !important;
+  font-weight: 500;
+}
+
+.overallScore {
+  color: var(--gold-light) !important;
+  font-family: var(--font-geist-mono), monospace;
+  font-weight: 500;
+}
+
+.resultBadge {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 8px;
+  border-radius: 3px;
+  font-size: 9px;
+}
+
+.passed {
+  border: 1px solid rgba(182, 154, 98, 0.22);
+  background: rgba(182, 154, 98, 0.08);
+  color: var(--gold-light);
+}
+
+.review {
+  border: 1px solid rgba(145, 119, 105, 0.25);
+  background: rgba(145, 119, 105, 0.08);
+  color: #b8a59a;
+}
+
+/* DISCLAIMER */
+
+.disclaimer {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 12px 15px;
+  border: 1px solid rgba(182, 154, 98, 0.12);
+  border-radius: 4px;
+  background: rgba(182, 154, 98, 0.035);
+  color: var(--text-muted);
+  font-size: 10px;
+}
+
+.disclaimer span {
+  color: var(--gold-muted);
+  font-size: 14px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 1250px) {
+  .evaluatorGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 1150px) {
+  .container {
+    padding: 30px 25px 40px;
+  }
+}
+
+@media (max-width: 850px) {
+  .statsGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .container {
+    padding: 25px 16px 35px;
+  }
+
+  .heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .heading h1 {
+    font-size: 25px;
+  }
+
+  .performanceGrid,
+  .evaluatorGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .statCard {
+    padding: 15px;
+  }
+
+  .statValue {
+    font-size: 25px;
+  }
+
+  .sectionHeading {
+    align-items: flex-start;
+  }
+}

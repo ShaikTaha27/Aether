@@ -1,0 +1,176 @@
+.sidebar {
+  width: 258px;
+  min-width: 258px;
+  height: 100vh;
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 30px 20px 22px;
+  background: #0b0b0a;
+  border-right: 1px solid rgba(190, 160, 100, 0.13);
+  color: #e8e3d8;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 0 8px;
+  margin-bottom: 55px;
+}
+
+.brandMark {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #aa8c55;
+  color: #c6a66a;
+  font-family: Georgia, serif;
+  font-size: 25px;
+  background: linear-gradient(
+    145deg,
+    rgba(190, 160, 100, 0.12),
+    transparent
+  );
+}
+
+.brand h1 {
+  margin: 0;
+  font-size: 18px;
+  letter-spacing: 4px;
+  font-weight: 600;
+}
+
+.brand span {
+  display: block;
+  margin-top: 5px;
+  font-size: 8px;
+  letter-spacing: 2px;
+  color: #77746b;
+}
+
+.sectionLabel {
+  padding: 0 10px;
+  margin-bottom: 15px;
+  font-size: 9px;
+  letter-spacing: 2px;
+  color: #77746b;
+}
+
+.navigation {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.navItem {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 13px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  color: #96938a;
+  font-size: 12px;
+  text-decoration: none;
+  transition: all 180ms ease;
+}
+
+.navItem:hover {
+  color: #e8e3d8;
+  background: rgba(190, 160, 100, 0.055);
+}
+
+.icon {
+  width: 19px;
+  text-align: center;
+  font-size: 17px;
+  color: #8d8068;
+}
+
+.active {
+  color: #d8bd87;
+  background: rgba(190, 160, 100, 0.09);
+  border-color: rgba(190, 160, 100, 0.2);
+}
+
+.active .icon {
+  color: #c6a66a;
+}
+
+.bottom {
+  margin-top: auto;
+}
+
+.systemStatus {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 15px 12px;
+  border: 1px solid rgba(190, 160, 100, 0.13);
+  background: rgba(190, 160, 100, 0.035);
+}
+
+.statusIndicator {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #b69a62;
+  box-shadow: 0 0 9px rgba(182, 154, 98, 0.55);
+}
+
+.systemStatus strong {
+  display: block;
+  font-size: 9px;
+  letter-spacing: 1.5px;
+  font-weight: 500;
+}
+
+.systemStatus span:last-child {
+  display: block;
+  margin-top: 5px;
+  color: #898477;
+  font-size: 10px;
+}
+
+.version {
+  margin-top: 18px;
+  padding-left: 4px;
+  color: #625f56;
+  font-size: 9px;
+  letter-spacing: 1.3px;
+}
+
+@media (max-width: 760px) {
+  .sidebar {
+    width: 76px;
+    min-width: 76px;
+    padding: 25px 10px;
+  }
+
+  .brand {
+    justify-content: center;
+    padding: 0;
+    margin-bottom: 45px;
+  }
+
+  .brand > div:last-child,
+  .sectionLabel,
+  .navItem > span:last-child,
+  .systemStatus > div,
+  .version {
+    display: none;
+  }
+
+  .navItem {
+    justify-content: center;
+    padding: 13px 5px;
+  }
+
+  .systemStatus {
+    justify-content: center;
+    padding: 13px 5px;
+  }
+}

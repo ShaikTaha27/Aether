@@ -1,0 +1,597 @@
+.container {
+  width: 100%;
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: 42px 43px 30px;
+  color: #e8e4d9;
+}
+
+.heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 25px;
+  margin-bottom: 32px;
+}
+
+.eyebrow {
+  display: block;
+  color: #a88e5c;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 2.2px;
+}
+
+.heading h1 {
+  margin: 12px 0 9px;
+  font-size: clamp(28px, 3vw, 37px);
+  font-weight: 500;
+  letter-spacing: -1.5px;
+}
+
+.heading h1 span {
+  color: #b69a62;
+}
+
+.heading p {
+  max-width: 570px;
+  margin: 0;
+  color: #89867d;
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+.networkStatus {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 15px;
+  border: 1px solid rgba(182, 154, 98, 0.2);
+  background: rgba(182, 154, 98, 0.05);
+  color: #bba779;
+  font-size: 9px;
+  letter-spacing: 1.2px;
+  white-space: nowrap;
+}
+
+.networkDot,
+.activeDot,
+.idleDot {
+  width: 7px;
+  height: 7px;
+  display: inline-block;
+  border-radius: 50%;
+}
+
+.networkDot,
+.activeDot {
+  background: #b69a62;
+  box-shadow: 0 0 7px rgba(182, 154, 98, 0.45);
+}
+
+.idleDot {
+  background: #77736b;
+}
+
+.statsGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 15px;
+  margin-bottom: 22px;
+}
+
+.statCard {
+  padding: 21px;
+  background: linear-gradient(145deg, #191815, #10100f);
+  border: 1px solid rgba(182, 154, 98, 0.13);
+}
+
+.statCard > span {
+  display: block;
+  color: #898477;
+  font-size: 9px;
+  letter-spacing: 1.3px;
+}
+
+.statCard strong {
+  display: block;
+  margin: 15px 0 8px;
+  color: #e5d9bd;
+  font-family: Georgia, serif;
+  font-size: 32px;
+  font-weight: 400;
+}
+
+.statCard small {
+  color: #706d64;
+  font-size: 10px;
+}
+
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(290px, 1fr);
+  gap: 18px;
+  margin-bottom: 22px;
+}
+
+.networkPanel,
+.agentPanel,
+.communicationPanel {
+  min-width: 0;
+  border: 1px solid rgba(182, 154, 98, 0.14);
+  background: #10100f;
+}
+
+.panelHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  padding: 22px 23px;
+  border-bottom: 1px solid rgba(182, 154, 98, 0.12);
+}
+
+.panelHeader h2 {
+  margin: 9px 0 0;
+  color: #e5e0d4;
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.panelBadge {
+  padding: 7px 10px;
+  border: 1px solid rgba(182, 154, 98, 0.17);
+  color: #a99a79;
+  font-size: 8px;
+  letter-spacing: 1px;
+  white-space: nowrap;
+}
+
+.networkCanvas {
+  position: relative;
+  height: 345px;
+  margin: 12px;
+  overflow: hidden;
+  background:
+    radial-gradient(
+      circle at 50% 50%,
+      rgba(182, 154, 98, 0.09),
+      transparent 32%
+    ),
+    linear-gradient(rgba(182, 154, 98, 0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(182, 154, 98, 0.025) 1px, transparent 1px),
+    #0c0c0b;
+  background-size: auto, 30px 30px, 30px 30px, auto;
+  border: 1px solid rgba(182, 154, 98, 0.09);
+}
+
+.centralNode {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 2;
+  display: flex;
+  width: 112px;
+  height: 112px;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  transform: translate(-50%, -50%);
+  border: 1px solid rgba(182, 154, 98, 0.55);
+  border-radius: 50%;
+  background: radial-gradient(circle, #292419, #11100d 72%);
+  box-shadow: 0 0 35px rgba(182, 154, 98, 0.1);
+}
+
+.centralNode > span {
+  color: #d0b77e;
+  font-family: Georgia, serif;
+  font-size: 30px;
+}
+
+.centralNode small {
+  margin-top: 2px;
+  color: #b69a62;
+  font-size: 8px;
+  letter-spacing: 2px;
+}
+
+.centralNode strong {
+  margin-top: 5px;
+  color: #817b6e;
+  font-size: 6px;
+  letter-spacing: 1px;
+}
+
+.agentNode {
+  position: absolute;
+  z-index: 3;
+  display: flex;
+  width: 126px;
+  align-items: center;
+  flex-direction: column;
+  padding: 10px 6px;
+  background: #171613;
+  border: 1px solid rgba(182, 154, 98, 0.3);
+  text-align: center;
+}
+
+.nodeIcon {
+  display: flex;
+  width: 30px;
+  height: 30px;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 7px;
+  border: 1px solid rgba(182, 154, 98, 0.28);
+  color: #c5aa70;
+  font-size: 17px;
+}
+
+.agentNode strong {
+  color: #d7d0c1;
+  font-size: 9px;
+  font-weight: 500;
+}
+
+.agentNode > span {
+  margin-top: 5px;
+  color: #777064;
+  font-size: 8px;
+}
+
+.node1 {
+  top: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.node2 {
+  right: 20px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.node3 {
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.node4 {
+  left: 20px;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.connection {
+  position: absolute;
+  z-index: 1;
+  background: rgba(182, 154, 98, 0.4);
+}
+
+.connectionOne,
+.connectionThree {
+  left: 50%;
+  width: 1px;
+  height: 75px;
+  transform: translateX(-50%);
+}
+
+.connectionOne {
+  top: 90px;
+}
+
+.connectionThree {
+  bottom: 90px;
+}
+
+.connectionTwo,
+.connectionFour {
+  top: 50%;
+  width: 100px;
+  height: 1px;
+  transform: translateY(-50%);
+}
+
+.connectionTwo {
+  right: 118px;
+}
+
+.connectionFour {
+  left: 118px;
+}
+
+.networkLegend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  padding: 14px 20px 18px;
+  border-top: 1px solid rgba(182, 154, 98, 0.1);
+}
+
+.networkLegend span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #858074;
+  font-size: 9px;
+}
+
+.networkLegend i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+
+.activeLegend {
+  background: #b69a62;
+}
+
+.idleLegend {
+  background: #77736b;
+}
+
+.connectionLegend {
+  background: #c4a66d;
+}
+
+.agentList {
+  padding: 5px 20px;
+}
+
+.agentRow {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 17px 0;
+  border-bottom: 1px solid rgba(182, 154, 98, 0.09);
+}
+
+.agentRow:last-child {
+  border-bottom: none;
+}
+
+.agentIcon {
+  display: flex;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(182, 154, 98, 0.2);
+  background: rgba(182, 154, 98, 0.05);
+  color: #c5aa70;
+  font-size: 17px;
+}
+
+.agentInfo {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.agentInfo strong {
+  color: #d8d2c5;
+  font-size: 10px;
+  font-weight: 500;
+}
+
+.agentInfo span {
+  color: #77746b;
+  font-size: 9px;
+}
+
+.agentState {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #969084;
+  font-size: 9px;
+}
+
+.agentPanelFooter {
+  display: flex;
+  justify-content: space-between;
+  padding: 17px 21px;
+  border-top: 1px solid rgba(182, 154, 98, 0.12);
+  color: #777064;
+  font-size: 8px;
+  letter-spacing: 1.1px;
+}
+
+.agentPanelFooter strong {
+  color: #c4aa74;
+  font-weight: 500;
+}
+
+.communicationPanel {
+  margin-bottom: 22px;
+}
+
+.messageList {
+  padding: 5px 23px;
+}
+
+.messageRow {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 19px 0;
+  border-bottom: 1px solid rgba(182, 154, 98, 0.09);
+}
+
+.messageRow:last-child {
+  border-bottom: none;
+}
+
+.messageIcon {
+  display: flex;
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(182, 154, 98, 0.25);
+  background: rgba(182, 154, 98, 0.06);
+  color: #c5aa70;
+  font-family: Georgia, serif;
+  font-size: 13px;
+}
+
+.messageContent {
+  min-width: 0;
+  flex: 1;
+}
+
+.messageRoute {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 9px;
+}
+
+.messageRoute strong {
+  color: #d4cbb8;
+  font-size: 10px;
+  font-weight: 500;
+}
+
+.messageRoute span {
+  color: #a88e5c;
+  font-size: 13px;
+}
+
+.messageContent p {
+  margin: 7px 0 0;
+  color: #858176;
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+.messageMeta {
+  display: flex;
+  flex-shrink: 0;
+  align-items: flex-end;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.messageMeta span {
+  color: #b39b6b;
+  font-size: 8px;
+  letter-spacing: 0.8px;
+}
+
+.messageMeta small {
+  color: #777064;
+  font-size: 9px;
+}
+
+.communicationFooter {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 16px 21px;
+  border-top: 1px solid rgba(182, 154, 98, 0.1);
+  color: #68645a;
+  font-size: 8px;
+  letter-spacing: 1.2px;
+}
+
+.footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  margin-top: 30px;
+  padding-top: 17px;
+  border-top: 1px solid rgba(182, 154, 98, 0.1);
+  color: #625f56;
+  font-size: 8px;
+  letter-spacing: 1.5px;
+}
+
+@media (max-width: 1100px) {
+  .container {
+    padding: 35px 25px;
+  }
+
+  .workspace {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 760px) {
+  .statsGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .networkCanvas {
+    height: 320px;
+  }
+}
+
+@media (max-width: 550px) {
+  .container {
+    padding: 28px 17px;
+  }
+
+  .heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .networkCanvas {
+    height: 290px;
+  }
+
+  .agentNode {
+    width: 105px;
+  }
+
+  .node2 {
+    right: 8px;
+  }
+
+  .node4 {
+    left: 8px;
+  }
+
+  .connectionTwo {
+    right: 100px;
+    width: 55px;
+  }
+
+  .connectionFour {
+    left: 100px;
+    width: 55px;
+  }
+
+  .messageRow {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .messageMeta {
+    width: 100%;
+    align-items: flex-start;
+    padding-left: 48px;
+  }
+
+  .communicationFooter,
+  .footer {
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 400px) {
+  .statsGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .networkLegend {
+    gap: 12px;
+  }
+}

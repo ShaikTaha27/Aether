@@ -1,0 +1,525 @@
+.container {
+  width: 100%;
+  max-width: 1600px;
+  margin: 0 auto;
+  padding: 42px 43px 30px;
+  color: #e8e4d9;
+}
+
+.heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 25px;
+  margin-bottom: 32px;
+}
+
+.eyebrow {
+  display: block;
+  color: #a88e5c;
+  font-size: 9px;
+  letter-spacing: 2.2px;
+  font-weight: 600;
+}
+
+.heading h1 {
+  margin: 12px 0 9px;
+  font-size: clamp(28px, 3vw, 37px);
+  font-weight: 500;
+  letter-spacing: -1.5px;
+}
+
+.heading h1 span {
+  color: #b69a62;
+}
+
+.heading p {
+  max-width: 570px;
+  margin: 0;
+  color: #89867d;
+  font-size: 12px;
+  line-height: 1.8;
+}
+
+.refreshButton {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 17px;
+  border: 1px solid rgba(182, 154, 98, 0.4);
+  background: rgba(182, 154, 98, 0.07);
+  color: #cbb47e;
+  font-size: 9px;
+  letter-spacing: 1.2px;
+  cursor: pointer;
+  transition: 180ms ease;
+  white-space: nowrap;
+}
+
+.refreshButton:hover {
+  background: rgba(182, 154, 98, 0.15);
+}
+
+.refreshButton span {
+  font-size: 16px;
+}
+
+/* NEW EXECUTION FORM */
+
+.executionForm {
+  padding: 25px;
+}
+
+.formLabel {
+  display: block;
+  margin-bottom: 12px;
+  color: #a99a79;
+  font-size: 9px;
+  letter-spacing: 1.3px;
+}
+
+.objectiveInput {
+  display: block;
+  width: 100%;
+  min-height: 115px;
+  padding: 15px;
+  resize: vertical;
+  background: #0b0b0a;
+  border: 1px solid rgba(182, 154, 98, 0.2);
+  color: #e8e4d9;
+  outline: none;
+  font-family: inherit;
+  font-size: 12px;
+  line-height: 1.7;
+  box-sizing: border-box;
+  transition: border-color 180ms ease;
+}
+
+.objectiveInput:focus {
+  border-color: rgba(182, 154, 98, 0.65);
+}
+
+.objectiveInput::placeholder {
+  color: #625f56;
+}
+
+.objectiveInput:disabled {
+  opacity: 0.6;
+}
+
+.formControls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  margin-top: 22px;
+}
+
+.formField {
+  min-width: 0;
+}
+
+.formSelect {
+  display: block;
+  width: 100%;
+  padding: 13px;
+  background: #0b0b0a;
+  border: 1px solid rgba(182, 154, 98, 0.2);
+  color: #d8c69f;
+  outline: none;
+  font-family: inherit;
+  font-size: 11px;
+  box-sizing: border-box;
+}
+
+.formSelect:focus {
+  border-color: rgba(182, 154, 98, 0.65);
+}
+
+.formError {
+  margin: 15px 0 0;
+  color: #b99a8d;
+  font-size: 10px;
+}
+
+.formFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  margin-top: 22px;
+  color: #68645a;
+  font-size: 8px;
+  letter-spacing: 1.2px;
+}
+
+.executeButton {
+  padding: 13px 22px;
+  background: rgba(182, 154, 98, 0.12);
+  border: 1px solid rgba(182, 154, 98, 0.5);
+  color: #d2b77e;
+  font-family: inherit;
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 1.3px;
+  cursor: pointer;
+  transition: 180ms ease;
+  white-space: nowrap;
+}
+
+.executeButton:hover:not(:disabled) {
+  background: rgba(182, 154, 98, 0.22);
+}
+
+.executeButton:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* EXECUTION STATISTICS */
+
+.statsGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+.statCard {
+  padding: 21px;
+  background: linear-gradient(
+    145deg,
+    rgba(25, 24, 21, 0.95),
+    rgba(15, 15, 14, 0.95)
+  );
+  border: 1px solid rgba(182, 154, 98, 0.13);
+}
+
+.statCard > span {
+  display: block;
+  color: #898477;
+  font-size: 9px;
+  letter-spacing: 1.4px;
+}
+
+.statCard strong {
+  display: block;
+  margin: 15px 0 8px;
+  color: #e5d9bd;
+  font-family: Georgia, serif;
+  font-size: 32px;
+  font-weight: 400;
+}
+
+.statCard small {
+  color: #706d64;
+  font-size: 10px;
+}
+
+/* PERFORMANCE */
+
+.performancePanel {
+  display: flex;
+  align-items: center;
+  gap: 35px;
+  padding: 24px;
+  margin-bottom: 31px;
+  background:
+    linear-gradient(
+      110deg,
+      rgba(182, 154, 98, 0.07),
+      transparent 45%
+    ),
+    #111110;
+  border: 1px solid rgba(182, 154, 98, 0.16);
+}
+
+.performancePanel h2,
+.historyHeader h2 {
+  margin: 9px 0 0;
+  color: #e5e0d4;
+  font-size: 17px;
+  font-weight: 500;
+}
+
+.performancePanel > div:first-child p {
+  margin: 8px 0 0;
+  color: #77746b;
+  font-size: 10px;
+}
+
+.performanceValue {
+  margin-left: auto;
+}
+
+.performanceValue strong {
+  display: block;
+  color: #d2b77e;
+  font-family: Georgia, serif;
+  font-size: 35px;
+  font-weight: 400;
+}
+
+.performanceValue strong span {
+  font-size: 18px;
+}
+
+.performanceValue small {
+  display: block;
+  margin-top: 5px;
+  color: #77746b;
+  font-size: 8px;
+  letter-spacing: 1.3px;
+}
+
+.performanceDivider {
+  width: 1px;
+  height: 43px;
+  background: rgba(182, 154, 98, 0.2);
+}
+
+.performanceMetric {
+  min-width: 90px;
+}
+
+.performanceMetric span {
+  display: block;
+  color: #817b6e;
+  font-size: 8px;
+  letter-spacing: 1.2px;
+}
+
+.performanceMetric strong {
+  display: block;
+  margin-top: 9px;
+  color: #d8c69f;
+  font-family: Georgia, serif;
+  font-size: 22px;
+  font-weight: 400;
+}
+
+/* EXECUTION HISTORY */
+
+.historyPanel {
+  border: 1px solid rgba(182, 154, 98, 0.14);
+  background: #10100f;
+}
+
+.historyHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 23px 24px;
+  border-bottom: 1px solid rgba(182, 154, 98, 0.12);
+}
+
+.recordCount {
+  padding: 8px 11px;
+  border: 1px solid rgba(182, 154, 98, 0.17);
+  color: #a99a79;
+  font-size: 9px;
+  letter-spacing: 1.1px;
+}
+
+.tableWrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.table thead {
+  background: rgba(182, 154, 98, 0.035);
+}
+
+.table th {
+  padding: 15px 19px;
+  color: #77746b;
+  font-size: 8px;
+  font-weight: 500;
+  letter-spacing: 1.3px;
+}
+
+.table td {
+  padding: 17px 19px;
+  border-top: 1px solid rgba(182, 154, 98, 0.075);
+  font-size: 10px;
+}
+
+.table tbody tr {
+  transition: background 160ms ease;
+}
+
+.table tbody tr:hover {
+  background: rgba(182, 154, 98, 0.035);
+}
+
+.executionName {
+  display: block;
+  color: #d8d3c7;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.executionId {
+  display: block;
+  margin-top: 6px;
+  color: #777064;
+  font-size: 9px;
+}
+
+.agentName {
+  color: #aaa394;
+}
+
+.typeBadge {
+  padding: 6px 8px;
+  border: 1px solid rgba(182, 154, 98, 0.15);
+  background: rgba(182, 154, 98, 0.045);
+  color: #a99a79;
+  font-size: 8px;
+  letter-spacing: 0.8px;
+}
+
+.statusBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #bcb5a5;
+  font-size: 10px;
+}
+
+.completedDot,
+.runningDot,
+.failedDot,
+.pendingDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+
+.completedDot {
+  background: #b69a62;
+  box-shadow: 0 0 6px rgba(182, 154, 98, 0.4);
+}
+
+.runningDot {
+  background: #d0b77e;
+  box-shadow: 0 0 7px rgba(208, 183, 126, 0.5);
+}
+
+.failedDot {
+  background: #a58a80;
+}
+
+.pendingDot {
+  background: #77736b;
+}
+
+.duration {
+  color: #c3b38f;
+  font-family: Georgia, serif;
+  font-size: 12px !important;
+}
+
+.time {
+  color: #817d73;
+}
+
+.historyFooter {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 16px 20px;
+  border-top: 1px solid rgba(182, 154, 98, 0.1);
+  color: #68645a;
+  font-size: 8px;
+  letter-spacing: 1.2px;
+}
+
+.footer {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  margin-top: 30px;
+  padding-top: 17px;
+  border-top: 1px solid rgba(182, 154, 98, 0.1);
+  color: #625f56;
+  font-size: 8px;
+  letter-spacing: 1.5px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 1050px) {
+  .container {
+    padding: 35px 25px;
+  }
+
+  .performancePanel {
+    gap: 22px;
+  }
+}
+
+@media (max-width: 760px) {
+  .statsGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .performancePanel {
+    flex-wrap: wrap;
+  }
+
+  .performanceValue {
+    margin-left: 0;
+  }
+}
+
+@media (max-width: 550px) {
+  .container {
+    padding: 28px 17px;
+  }
+
+  .heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .performancePanel {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .performanceDivider {
+    width: 100%;
+    height: 1px;
+  }
+
+  .historyFooter,
+  .footer {
+    flex-direction: column;
+  }
+
+  .formControls {
+    grid-template-columns: 1fr;
+  }
+
+  .formFooter {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .executeButton {
+    width: 100%;
+  }
+}
+
+@media (max-width: 400px) {
+  .statsGrid {
+    grid-template-columns: 1fr;
+  }
+}
