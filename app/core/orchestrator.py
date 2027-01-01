@@ -1,6 +1,7 @@
 from typing import Any
 from uuid import uuid4
 from datetime import datetime, timezone
+import traceback
 
 from app.evaluation.pipeline import EvaluationPipeline
 
@@ -119,12 +120,15 @@ class Orchestrator:
                     "completed_at": datetime.now(timezone.utc).isoformat(),
                     "plan": result.plan,
                     "current_task": result.current_task,
-                    "observations": result.observations,
+                    "observations": result.observation,
                     "recovery_history": result.recovery_history,
                     "evaluation": evaluation_report
                 })
 
         except Exception as exc:
+            traceback.print_exc()
+
+
             execution.update({
                 "status": "FAILED",
                 "error": str(exc),

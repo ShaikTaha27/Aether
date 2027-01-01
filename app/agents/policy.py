@@ -1,7 +1,8 @@
 from dataclasses import dataclass
 
-from app.agents.permissions import PermissionManager
 from app.agents.agent import Agent
+from app.agents.permissions import PermissionManager
+
 
 @dataclass
 class PolicyDecision:
@@ -9,30 +10,25 @@ class PolicyDecision:
     requires_approval: bool = False
     reason: str = ""
 
+
 class PolicyEngine:
 
     def __init__(self):
         self.permission_manager = PermissionManager()
 
-    def evaluate(
-            self,
-            agent: Agent,
-            tool_name: str
-    ) -> PolicyDecision:
+    def evaluate(self, agent: Agent, tool_name: str) -> PolicyDecision:
 
-        if tool_name in agent.tools:
+        if tool_name not in agent.tools:
             return PolicyDecision(
                 allowed=False,
-                reason="Tool is not authorized for this agent."
+                reason=f"Tool '{tool_name}' is not authorized for this agent."
             )
 
         try:
             self.permission_manager.check_permission(
                 agent,
                 "tool.execute"
-
             )
-
         except PermissionError as error:
             return PolicyDecision(
                 allowed=False,

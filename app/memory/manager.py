@@ -1,10 +1,9 @@
 from datetime import datetime, timezone
 
-from app.memory.models import MemoryRecord, MemoryType
+from app.memory.models import MemoryRecord, MemoryType, MemoryScope
 from app.memory.storage import MemoryStore
 from app.memory.retrieval import MemoryRetriever
 from app.memory.policy import MemoryPolicy
-from app.memory.models import MemoryRecord, MemoryType, MemoryScope
 
 
 class MemoryManagement:
@@ -15,9 +14,7 @@ class MemoryManagement:
         retriever: MemoryRetriever,
         max_memories: int = 1000,
         embedding_provider=None,
-       
     ):
-
         self.store = store
         self.retriever = retriever
         self.max_memories = max_memories
@@ -34,8 +31,8 @@ class MemoryManagement:
         importance: float = 0.5,
         confidence: float = 1.0,
         tags: list[str] | None = None,
-        metadata: dict | None = None,   
-        scope: MemoryScope = MemoryScope.PRIVATE,     
+        metadata: dict | None = None,
+        scope: MemoryScope = MemoryScope.PRIVATE,
     ) -> MemoryRecord:
 
         accepted, reason = self.policy.evaluate(
@@ -61,16 +58,7 @@ class MemoryManagement:
         )
 
         self.store.save(memory)
-
-        if self.embedding_provider is not None:
-            embedding = self.embedding_provider.embed(memory.content)
-
-            self.store.save_embedding(
-                memory_id = memory.id,
-                embedding = embedding,
-                model = self.embedding_provider.model
-            )
-
+        self._save_embedding(memory)
         self.enforce_capacity()
 
         return memory
@@ -103,6 +91,7 @@ class MemoryManagement:
 
         self.store.update_access(memory_id)
         memory.access_count += 1
+        memory.last_accessed = datetime.now(timezone.utc)
 
         return memory
 
@@ -125,14 +114,28 @@ class MemoryManagement:
             self.forget(memory_id)
             return None
 
-        if content is not None:
-            memory.content = content
+        new_content = content if content is not None else memory.content
+        new_importance = (
+            importance if importance is not None else memory.importance
+        )
+        new_confidence = (
+            confidence if confidence is not None else memory.confidence
+        )
 
-        if importance is not None:
-            memory.importance = importance
+        accepted, reason = self.policy.evaluate(
+            content=new_content,
+            importance=new_importance,
+            confidence=new_confidence
+        )
 
-        if confidence is not None:
-            memory.confidence = confidence
+        if not accepted:
+            raise ValueError(f"Memory rejected: {reason}")
+
+        content_changed = new_content != memory.content
+
+        memory.content = new_content
+        memory.importance = new_importance
+        memory.confidence = new_confidence
 
         if tags is not None:
             memory.tags = tags
@@ -142,19 +145,8 @@ class MemoryManagement:
 
         self.store.save(memory)
 
-        if content is not None:
-
-            if self.embedding_provider is not None:
-                embedding = self.embedding_provider.embed(memory.content)
-
-                self.store.save_embedding(
-                    memory_id=memory.id,
-                    embedding=embedding,
-                    model=self.embedding_provider.model
-                )
-
-            else:
-                self.store.delete_embedding(memory.id)
+        if content_changed and self.embedding_provider is not None:
+            self._save_embedding(memory)
 
         return memory
 
@@ -164,47 +156,70 @@ class MemoryManagement:
 
     def cleanup_expired(self) -> int:
 
-        memories = self.store.list(limit=100000)
+        now = datetime.now(timezone.utc)
+        memories = self.store.list(limit=self.max_memories + 1000)
 
-        expired = [
-            memory
-            for memory in memories
-            if self._is_expired(memory)
-        ]
+        deleted = 0
 
-        for memory in expired:
-            self.store.delete(memory.id)
+        for memory in memories:
+            if self._is_expired(memory, now):
+                if self.store.delete(memory.id):
+                    deleted += 1
 
-        return len(expired)
+        return deleted
 
     def enforce_capacity(self) -> int:
 
-        memories = self.store.list(limit=100000)
+        memories = self.store.list(limit=self.max_memories + 1000)
 
         excess = len(memories) - self.max_memories
 
         if excess <= 0:
             return 0
 
-        candidates = sorted(
-            memories,
+        # Remove lowest-value memories first.
+        memories.sort(
             key=lambda memory: (
                 memory.importance,
-                memory.last_accessed or memory.created_at
+                memory.confidence,
+                memory.created_at
             )
         )
 
-        removed = 0
+        deleted = 0
 
-        for memory in candidates[:excess]:
-            self.store.delete(memory.id)
-            removed += 1
+        for memory in memories[:excess]:
+            if self.store.delete(memory.id):
+                deleted += 1
 
-        return removed
+        return deleted
 
-    def _is_expired(self, memory: MemoryRecord) -> bool:
+    @staticmethod
+    def _is_expired(
+        memory: MemoryRecord,
+        now: datetime | None = None
+    ) -> bool:
 
         if memory.expires_at is None:
             return False
 
-        return memory.expires_at <= datetime.now(timezone.utc)
+        now = now or datetime.now(timezone.utc)
+        expiry = memory.expires_at
+
+        if expiry.tzinfo is None:
+            expiry = expiry.replace(tzinfo=timezone.utc)
+
+        return expiry <= now
+
+    def _save_embedding(self, memory: MemoryRecord) -> None:
+
+        if self.embedding_provider is None:
+            return
+
+        embedding = self.embedding_provider.embed(memory.content)
+
+        self.store.save_embedding(
+            memory_id=memory.id,
+            embedding=embedding,
+            model=self.embedding_provider.model
+        )

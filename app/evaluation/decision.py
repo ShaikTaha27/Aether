@@ -19,8 +19,8 @@ class DecisionReport:
 
 class DecisionEvaluator:
 
-    def __init__(self):
-        self.llm = OpenAIProvider()
+    def __init__(self, infrastructure):
+        self.infrastructure = infrastructure
 
     async def evaluate(
         self,
@@ -29,7 +29,7 @@ class DecisionEvaluator:
         execution_history: list[dict[str, Any]]
     ) -> DecisionReport:
 
-        response = await self.llm.generate(
+        response = await self.infrastructure.generate(
             [
                 {
                     "role": "system",

@@ -19,8 +19,8 @@ class ReasoningReport:
 
 class ReasoningEvaluator:
 
-    def __init__(self):
-        self.llm = OpenAIProvider()
+    def __init__(self, infrastructure):
+        self.infrastructure = infrastructure
 
     async def evaluate(
         self,
@@ -28,7 +28,7 @@ class ReasoningEvaluator:
         decision_history: list[dict[str, Any]]
     ) -> ReasoningReport:
 
-        response = await self.llm.generate(
+        response = await self.infrastructure.generate(
             [
                 {
                     "role": "system",

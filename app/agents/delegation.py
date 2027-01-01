@@ -1,13 +1,13 @@
 import json
 
-from app.llm.openai_provider import OpenAIProvider
+
 from app.agents.agent import Agent
 
 
 class TaskDelegator:
 
-    def __init__(self):
-        self.llm = OpenAIProvider()
+    def __init__(self, infrastructure):
+        self.llm = infrastructure
 
     async def create_assignments(
         self,

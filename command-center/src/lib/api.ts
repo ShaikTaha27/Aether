@@ -110,17 +110,21 @@ export const api = {
     }),
 
   // COLLABORATION
-  collaborationAgents: () =>
-    request("/collaboration/agents"),
+collaborationAgents: async (): Promise<{
+  total: number;
+  agents: Agent[];
+}> =>
+  request("/collaboration/agents"),
 
   executeCollaboration: (payload: {
-    objective: string;
-    collaboration_id?: string;
-  }) =>
-    request("/collaboration/execute", {
-      method: "POST",
-      body: JSON.stringify(payload),
-    }),
+  objective: string;
+  collaboration_id?: string;
+  selected_agent_ids?: string[];
+}) =>
+  request("/collaboration/execute", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  }),
 
   collaborationFindings: (collaborationId: string) =>
     request(`/collaboration/findings/${encodeURIComponent(collaborationId)}`),

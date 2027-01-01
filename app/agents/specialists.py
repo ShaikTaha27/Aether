@@ -54,7 +54,9 @@ def create_specialists() -> list[Agent]:
             "architecture_analysis",
             "code_review"
         ],
-        tools=["search_project_files"]
+        tools=["search_project_files"],
+        permissions=["tool.execute"],
+        approval_required_tools=["search_project_files"]
     )
 
     analyst = Agent(
@@ -108,7 +110,9 @@ def create_specialists() -> list[Agent]:
             "authorisation",
             "security_assessment"
         ],
-        tools=["search_project_files"]
+        tools=["search_project_files"],
+        permissions=["tool.execute"],
+        approval_required_tools=["search_project_files"]
     )
 
     return [

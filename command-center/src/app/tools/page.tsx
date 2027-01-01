@@ -16,6 +16,18 @@ function getToolIcon(index: number) {
   return icons[index % icons.length];
 }
 
+function getParameterCount(parameters?: Record<string, unknown>) {
+  if (!parameters) return 0;
+
+  const properties = parameters.properties;
+
+  if (properties && typeof properties === "object") {
+    return Object.keys(properties).length;
+  }
+
+  return Object.keys(parameters).length;
+}
+
 export default function ToolsPage() {
   const [tools, setTools] = useState<Tool[]>([]);
   const [selectedTool, setSelectedTool] = useState<Tool | null>(null);
@@ -85,13 +97,11 @@ export default function ToolsPage() {
             <span>REGISTERED TOOLS</span>
             <span className={styles.statIcon}>⚒</span>
           </div>
-
           <div className={styles.statValue}>
             {loading ? "..." : tools.length}
           </div>
-
           <div className={styles.statFooter}>
-            Tools registered in the registry
+            Registered capabilities
           </div>
         </div>
 
@@ -100,39 +110,11 @@ export default function ToolsPage() {
             <span>AVAILABLE TOOLS</span>
             <span className={styles.statIcon}>◎</span>
           </div>
-
           <div className={styles.statValue}>
             {loading ? "..." : tools.length}
           </div>
-
           <div className={styles.statFooter}>
-            Registered capabilities
-          </div>
-        </div>
-
-        <div className={styles.statCard}>
-          <div className={styles.statTop}>
-            <span>TOOL CATEGORIES</span>
-            <span className={styles.statIcon}>◈</span>
-          </div>
-
-          <div className={styles.statValue}>—</div>
-
-          <div className={styles.statFooter}>
-            Category metadata unavailable
-          </div>
-        </div>
-
-        <div className={styles.statCard}>
-          <div className={styles.statTop}>
-            <span>TOTAL INVOCATIONS</span>
-            <span className={styles.statIcon}>⌁</span>
-          </div>
-
-          <div className={styles.statValue}>—</div>
-
-          <div className={styles.statFooter}>
-            Invocation tracking not exposed
+            Available in the registry
           </div>
         </div>
       </section>
@@ -160,10 +142,7 @@ export default function ToolsPage() {
         ) : (
           <div className={styles.toolGrid}>
             {tools.map((tool, index) => (
-              <article
-                className={styles.toolCard}
-                key={tool.name}
-              >
+              <article className={styles.toolCard} key={tool.name}>
                 <div className={styles.toolTop}>
                   <div className={styles.toolIcon}>
                     {getToolIcon(index)}
@@ -191,14 +170,7 @@ export default function ToolsPage() {
                   <div>
                     <span>PARAMETERS</span>
                     <strong>
-                      {tool.parameters
-                        ? Object.keys(
-                            tool.parameters.properties &&
-                            typeof tool.parameters.properties === "object"
-                              ? tool.parameters.properties
-                              : tool.parameters
-                          ).length
-                        : "—"}
+                      {getParameterCount(tool.parameters)}
                     </strong>
                   </div>
 
@@ -257,15 +229,7 @@ export default function ToolsPage() {
                 lineHeight: 1.7,
               }}
             >
-              {JSON.stringify(
-                {
-                  name: selectedTool.name,
-                  description: selectedTool.description,
-                  parameters: selectedTool.parameters,
-                },
-                null,
-                2
-              )}
+              {JSON.stringify(selectedTool, null, 2)}
             </pre>
           </div>
         </section>
@@ -299,25 +263,9 @@ export default function ToolsPage() {
             <tbody>
               {tools.map((tool) => (
                 <tr key={tool.name}>
-                  <td className={styles.toolName}>
-                    {tool.name}
-                  </td>
-
-                  <td>
-                    {tool.description || "—"}
-                  </td>
-
-                  <td>
-                    {tool.parameters
-                      ? Object.keys(
-                          tool.parameters.properties &&
-                          typeof tool.parameters.properties === "object"
-                            ? tool.parameters.properties
-                            : tool.parameters
-                        ).length
-                      : "—"}
-                  </td>
-
+                  <td className={styles.toolName}>{tool.name}</td>
+                  <td>{tool.description || "—"}</td>
+                  <td>{getParameterCount(tool.parameters)}</td>
                   <td>
                     <span
                       className={`${styles.resultBadge} ${styles.success}`}
@@ -331,12 +279,6 @@ export default function ToolsPage() {
           </table>
         </div>
       </section>
-
-      <div className={styles.disclaimer}>
-        <span>◈</span>
-        Registry information is retrieved from AETHER's ToolRegistry.
-        Historical invocation metrics are not currently exposed by the backend.
-      </div>
     </div>
   );
 }

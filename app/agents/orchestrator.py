@@ -2,6 +2,7 @@ import asyncio
 
 from app.agents.registry import AgentRegistry
 from app.agents.runtime import AgentRuntime
+from app.agents.approval import ApprovalManager
 from app.tools.registry import ToolRegistry
 from app.infrastructure.manager import InfrastructureManager
 from app.agents.communication import AgentCommunication, AgentMessage
@@ -17,19 +18,21 @@ class MultiAgentOrchestrator:
         self,
         agent_registry: AgentRegistry,
         tool_registry: ToolRegistry,
-        infrastructure: InfrastructureManager
+        infrastructure: InfrastructureManager,
+        approval_manager: ApprovalManager
     ):
         self.agent_registry = agent_registry
         self.tool_registry = tool_registry
         self.infrastructure = infrastructure
+        self.approval_manager = approval_manager
 
         self.runtimes: dict[str, AgentRuntime] = {}
 
         self.communication = AgentCommunication()
         self.shared_context = SharedContext()
-        self.conflict_resolver = ConflictResolver()
-        self.aggregator = ResultAggregator()
-        self.delegator = TaskDelegator()
+        self.conflict_resolver = ConflictResolver(self.infrastructure)
+        self.aggregator = ResultAggregator(self.infrastructure)
+        self.delegator = TaskDelegator(self.infrastructure)
 
     # RUNTIME MANAGEMENT
 
@@ -46,7 +49,8 @@ class MultiAgentOrchestrator:
         runtime = AgentRuntime(
             agent=agent,
             tool_registry=self.tool_registry,
-            infrastructure=self.infrastructure
+            infrastructure=self.infrastructure,
+            approval_manager=self.approval_manager
         )
 
         self.runtimes[agent_id] = runtime
@@ -55,14 +59,9 @@ class MultiAgentOrchestrator:
 
     # INDIVIDUAL AGENT EXECUTION
 
-    async def execute_agent(
-        self,
-        agent_id: str,
-        objective: str
-    ):
+    async def execute_agent(self, agent_id: str, objective: str):
 
         runtime = self.get_runtime(agent_id)
-
         result = await runtime.execute(objective)
 
         return {
@@ -77,10 +76,7 @@ class MultiAgentOrchestrator:
 
     # PARALLEL EXECUTION
 
-    async def execute_parallel(
-        self,
-        assignments: list[dict]
-    ) -> list[dict]:
+    async def execute_parallel(self, assignments: list[dict]) -> list[dict]:
 
         tasks = [
             self.execute_agent(
@@ -106,7 +102,6 @@ class MultiAgentOrchestrator:
                     "status": "error",
                     "error": str(result)
                 })
-
             else:
                 collected_results.append(result)
 
@@ -131,11 +126,7 @@ class MultiAgentOrchestrator:
 
         self.communication.send(message)
 
-    def receive_messages(
-        self,
-        agent_id: str
-    ) -> list[AgentMessage]:
-
+    def receive_messages(self, agent_id: str) -> list[AgentMessage]:
         return self.communication.receive(agent_id)
 
     # SHARED CONTEXT
@@ -175,9 +166,7 @@ class MultiAgentOrchestrator:
         objective: str
     ) -> dict:
 
-        candidates = self.agent_registry.find_by_skill(
-            required_skill
-        )
+        candidates = self.agent_registry.find_by_skill(required_skill)
 
         if not candidates:
             raise ValueError(
@@ -192,7 +181,6 @@ class MultiAgentOrchestrator:
         )
 
         if result["status"] == "completed":
-
             self.publish_finding(
                 collaboration_id=collaboration_id,
                 agent_id=agent.id,
@@ -204,10 +192,7 @@ class MultiAgentOrchestrator:
 
     # CONFLICT RESOLUTION
 
-    async def resolve_conflicts(
-        self,
-        collaboration_id: str
-    ) -> dict:
+    async def resolve_conflicts(self, collaboration_id: str) -> dict:
 
         findings = self.get_shared_findings(collaboration_id)
 
@@ -253,9 +238,7 @@ class MultiAgentOrchestrator:
         agent_results = await self.execute_parallel(assignments)
 
         for result in agent_results:
-
             if result["status"] == "completed":
-
                 self.publish_finding(
                     collaboration_id=collaboration_id,
                     agent_id=result["agent_id"],
@@ -284,13 +267,37 @@ class MultiAgentOrchestrator:
             "final_result": final_result
         }
 
+    # AUTONOMOUS COLLABORATION WITH AGENT SELECTION
+
     async def run_autonomous_collaboration(
         self,
         collaboration_id: str,
-        objective: str
+        objective: str,
+        selected_agent_ids: list[str] | None = None
     ) -> dict:
 
         available_agents = self.agent_registry.list_agents()
+
+        if selected_agent_ids is not None:
+
+            if not selected_agent_ids:
+                raise ValueError("Select at least one agent.")
+
+            selected_ids = set(selected_agent_ids)
+
+            if len(selected_ids) != len(selected_agent_ids):
+                raise ValueError("Selected agent IDs must be unique.")
+
+            available_agents = [
+                agent
+                for agent in available_agents
+                if agent.id in selected_ids
+            ]
+
+            if len(available_agents) != len(selected_ids):
+                raise ValueError(
+                    "One or more selected agents do not exist."
+                )
 
         assignments = await self.delegator.create_assignments(
             objective=objective,

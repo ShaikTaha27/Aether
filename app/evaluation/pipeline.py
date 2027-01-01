@@ -21,14 +21,15 @@ class EvaluationReport:
 
 class EvaluationPipeline:
 
-    def __init__(self):
+    def __init__(self, infrastructure):
 
-        self.decision = DecisionEvaluator()
+        self.decision = DecisionEvaluator(infrastructure)
         self.failure = FailureAnalyzer()
         self.improvement = ImprovementEngine()
         self.performance = PerformanceEvaluator()
-        self.reasoning = ReasoningEvaluator()
+        self.reasoning = ReasoningEvaluator(infrastructure)
         self.reliability = ReliabilityEvaluator()
+        
 
     async def evaluate(self, objective, state):
 

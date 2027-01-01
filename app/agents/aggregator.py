@@ -1,12 +1,12 @@
 import json
 
-from app.llm.openai_provider import OpenAIProvider
+
 
 
 class ResultAggregator:
 
-    def __init__(self):
-        self.llm = OpenAIProvider()
+    def __init__(self, infrastrucutre):
+        self.llm = infrastrucutre
 
     async def aggregate(
             self,

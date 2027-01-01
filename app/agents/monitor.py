@@ -29,9 +29,9 @@ class ExecutionMonitor:
             total_tasks=len(tasks),
             completed_tasks=len(completed),
             failed_tasks=len(failed),
-            pending_tasks=max(
-                0,
-                len(tasks) - len(completed) - len(failed)
+            pending_tasks=sum(
+                task.get("status") == "pending"
+                for task in tasks
             ),
             total_tool_calls=len(state.tool_history),
             findings_count=len(state.findings),

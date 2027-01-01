@@ -17,6 +17,7 @@ type CollaborationResult = {
 
 export default function CollaborationPage() {
   const [agents, setAgents] = useState<Agent[]>([]);
+  const [selectedAgentIds, setSelectedAgentIds] = useState<string[]>([]);
   const [objective, setObjective] = useState("");
   const [collaborationId, setCollaborationId] = useState("");
   const [result, setResult] = useState<unknown>(null);
@@ -34,9 +35,18 @@ export default function CollaborationPage() {
 
       const data = Array.isArray(response)
         ? response
-        : (response as { agents?: Agent[] }).agents ?? [];
+        : response.agents ?? [];
 
-      setAgents(data as Agent[]);
+      setAgents(data);
+      setSelectedAgentIds((previous) => {
+        const validIds = previous.filter((id) =>
+          data.some((agent) => agent.id === id)
+        );
+
+        return validIds.length > 0
+          ? validIds
+          : data.map((agent) => agent.id);
+      });
     } catch (err) {
       setError(
         err instanceof Error
@@ -52,10 +62,26 @@ export default function CollaborationPage() {
     loadAgents();
   }, [loadAgents]);
 
+  function toggleAgent(agentId: string) {
+    setSelectedAgentIds((previous) =>
+      previous.includes(agentId)
+        ? previous.filter((id) => id !== agentId)
+        : [...previous, agentId]
+    );
+  }
+
+  function selectAllAgents() {
+    setSelectedAgentIds(agents.map((agent) => agent.id));
+  }
+
+  function clearAgentSelection() {
+    setSelectedAgentIds([]);
+  }
+
   async function handleExecution(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    if (!objective.trim()) return;
+    if (!objective.trim() || selectedAgentIds.length === 0) return;
 
     try {
       setExecuting(true);
@@ -68,10 +94,10 @@ export default function CollaborationPage() {
       const response = await api.executeCollaboration({
         objective: objective.trim(),
         collaboration_id: id,
+        selected_agent_ids: selectedAgentIds,
       });
 
       const executionResult = response as CollaborationResult;
-
       const actualId = executionResult.collaboration_id ?? id;
 
       setCollaborationId(actualId);
@@ -154,10 +180,10 @@ export default function CollaborationPage() {
           </div>
 
           <div className={styles.networkCanvas}>
-            <div className={styles.connection + " " + styles.connectionOne} />
-            <div className={styles.connection + " " + styles.connectionTwo} />
-            <div className={styles.connection + " " + styles.connectionThree} />
-            <div className={styles.connection + " " + styles.connectionFour} />
+            <div className={`${styles.connection} ${styles.connectionOne}`} />
+            <div className={`${styles.connection} ${styles.connectionTwo}`} />
+            <div className={`${styles.connection} ${styles.connectionThree}`} />
+            <div className={`${styles.connection} ${styles.connectionFour}`} />
 
             <div className={styles.centralNode}>
               <span>A</span>
@@ -250,83 +276,126 @@ export default function CollaborationPage() {
           </span>
         </div>
 
-        <form onSubmit={handleExecution}>
+        <form
+          onSubmit={handleExecution}
+          className={styles.collaborationForm}
+        >
           <textarea
+            className={styles.objectiveInput}
             value={objective}
             onChange={(event) => setObjective(event.target.value)}
             placeholder="Describe the objective for your agents..."
             rows={4}
             disabled={executing}
-            style={{
-              width: "100%",
-              padding: "16px",
-              marginTop: "20px",
-              marginBottom: "14px",
-              resize: "vertical",
-              background: "#171717",
-              color: "#eee8dc",
-              border: "1px solid #49402e",
-              borderRadius: "8px",
-              font: "inherit",
-            }}
           />
+
+          <div className={styles.selectionHeader}>
+            <div>
+              <span className={styles.eyebrow}>
+                PARTICIPANT CONFIGURATION
+              </span>
+              <h3>Select Collaboration Agents</h3>
+              <p>
+                Choose which registered agents can participate.
+              </p>
+            </div>
+
+            <span className={styles.panelBadge}>
+              {selectedAgentIds.length} / {agents.length} SELECTED
+            </span>
+          </div>
+
+          <div className={styles.selectionActions}>
+            <button
+              type="button"
+              onClick={selectAllAgents}
+              disabled={executing || loading || agents.length === 0}
+            >
+              SELECT ALL
+            </button>
+
+            <button
+              type="button"
+              onClick={clearAgentSelection}
+              disabled={executing || selectedAgentIds.length === 0}
+            >
+              CLEAR ALL
+            </button>
+          </div>
+
+          <div className={styles.selectionGrid}>
+            {agents.map((agent) => {
+              const selected = selectedAgentIds.includes(agent.id);
+
+              return (
+                <label
+                  key={agent.id}
+                  className={`${styles.selectionCard} ${
+                    selected ? styles.selectedAgent : ""
+                  }`}
+                >
+                  <input
+                    type="checkbox"
+                    checked={selected}
+                    onChange={() => toggleAgent(agent.id)}
+                    disabled={executing}
+                  />
+
+                  <div>
+                    <strong>{agent.name}</strong>
+                    <span>{agent.role}</span>
+                    <small>{agent.id}</small>
+                  </div>
+
+                  <span className={styles.selectionIndicator}>
+                    {selected ? "SELECTED" : "AVAILABLE"}
+                  </span>
+                </label>
+              );
+            })}
+          </div>
 
           <button
             type="submit"
-            className={styles.panelBadge}
-            disabled={executing || !objective.trim()}
+            className={styles.launchButton}
+            disabled={
+              executing ||
+              !objective.trim() ||
+              selectedAgentIds.length === 0 ||
+              loading
+            }
           >
-            {executing ? "EXECUTING..." : "INITIATE COLLABORATION →"}
+            {executing
+              ? "EXECUTING..."
+              : "INITIATE COLLABORATION →"}
           </button>
         </form>
 
         {error && (
-          <p style={{ color: "#d5a66a", marginTop: "16px" }}>
+          <p className={styles.executionError}>
             {error}
           </p>
         )}
 
         {result !== null && (
-          <div style={{ marginTop: "28px" }}>
+          <div className={styles.executionOutput}>
             <h3>Execution Result</h3>
 
-            <pre
-              style={{
-                whiteSpace: "pre-wrap",
-                overflowX: "auto",
-                padding: "18px",
-                marginTop: "12px",
-                background: "#171717",
-                border: "1px solid #49402e",
-                borderRadius: "8px",
-                color: "#eee8dc",
-              }}
-            >
+            <pre>
               {JSON.stringify(result, null, 2)}
             </pre>
 
-            <p style={{ marginTop: "12px" }}>
+            <p>
               Collaboration ID: {collaborationId}
             </p>
           </div>
         )}
 
         {findings !== null && (
-          <div style={{ marginTop: "28px" }}>
+          <div className={styles.executionOutput}>
             <h3>Shared Findings</h3>
 
-            <pre
-              style={{
-                whiteSpace: "pre-wrap",
-                overflowX: "auto",
-                padding: "18px",
-                marginTop: "12px",
-                background: "#171717",
-                border: "1px solid #49402e",
-                borderRadius: "8px",
-                color: "#eee8dc",
-              }}
-            >
+            <pre>
               {JSON.stringify(findings, null, 2)}
             </pre>
           </div>

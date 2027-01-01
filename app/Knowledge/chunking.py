@@ -57,7 +57,7 @@ class DocumentChunker:
                 )
             )
 
-            chunks_index += 1
+            chunk_index += 1
 
             if end == len(words):
                 break

@@ -1,64 +1,47 @@
 import json
 from dataclasses import dataclass, field
+from typing import Any
+
 from app.llm.openai_provider import OpenAIProvider
 
 
 @dataclass
 class Correction:
-
     should_retry: bool
-
     strategy: str
-
     reason: str
-
     corrected_arguments: dict | None = None
-
     replan_required: bool = False
-
     lessons_applied: list[str] = field(default_factory=list)
 
 
 class SelfCorrectionEngine:
 
-    def __init__(self):
-
-        self.llm = OpenAIProvider()
+    def __init__(self, infrastructure=None):
+        self.llm = infrastructure or OpenAIProvider()
 
     async def correct(
-            self,
-            decision: dict,
-            reflection: dict,
-            execution_context: dict,
-
+        self,
+        decision: dict,
+        reflection: dict,
+        execution_context: dict
     ) -> Correction:
 
         messages = [
             {
                 "role": "system",
                 "content": (
-                    "Your are AETHER's Self-Correction Engine.\n\n"
-                    "Analyze the agent's decision, reflection,"
-                    "and execution context.\n"
-                    "Determine the best corrective action.\n\n"
-
-                    "Rules:\n"
-                    "- Never repeat a failed approach without justification.\n "
-                    "- Retry only when recovery is reasonably possible.\n"
-                    "- Correct tool arguments when necessary.\n"
-                    "- Request replanning when the current approach is unsuitable.\n"
-                    "- Never fabricate execution evidence.\n"
-                    "- Do not claim an action succeeded without evidence.\n\n"
-
-                    "Return JSON conatining:\n"
-                    "should_retry, strategy, reason,"
-                    "corrected_arguments, replan_requried,"
+                    "You are a self-correction engine for an AI agent. "
+                    "Analyze the failed execution and determine whether "
+                    "the agent should retry, change its strategy, or replan. "
+                    "Return valid JSON containing: should_retry, strategy, "
+                    "reason, corrected_arguments, replan_required, "
                     "lessons_applied."
                 )
             },
             {
                 "role": "user",
-                "contnet": json.dumps({
+                "content": json.dumps({
                     "decision": decision,
                     "reflection": reflection,
                     "execution_context": execution_context
@@ -67,24 +50,61 @@ class SelfCorrectionEngine:
         ]
 
         response = await self.llm.generate(
-            messages,
+            messages=messages,
             response_format={"type": "json_object"}
         )
 
         content = response.choices[0].message.content
 
         if not content:
-            raise ValueError("Correction response is empty.")
+            raise ValueError("Correction engine returned an empty response.")
 
-        data = json.loads(content)
+        try:
+            data = json.loads(content)
+        except json.JSONDecodeError as error:
+            raise ValueError(
+                "Correction engine returned invalid JSON."
+            ) from error
 
         if not isinstance(data, dict):
-            raise ValueError("Correction must b a JSON objective.")
+            raise ValueError("Correction response must be a JSON object.")
 
-        if not isinstance(data.get("should_retry"), bool):
-            raise ValueError("Invalid retry decision.")
+        required_fields = {
+            "should_retry",
+            "strategy",
+            "reason",
+            "corrected_arguments",
+            "replan_required",
+            "lessons_applied"
+        }
 
-        if not isinstance(data.get("replan_required"), bool):
-            raise ValueError("Invalid replanning decisions.")
+        if set(data) != required_fields:
+            raise ValueError(
+                "Correction response contains missing or unexpected fields."
+            )
+
+        if not isinstance(data["should_retry"], bool):
+            raise ValueError("should_retry must be a boolean.")
+
+        if not isinstance(data["replan_required"], bool):
+            raise ValueError("replan_required must be a boolean.")
+
+        if not isinstance(data["strategy"], str):
+            raise ValueError("strategy must be a string.")
+
+        if not isinstance(data["reason"], str):
+            raise ValueError("reason must be a string.")
+
+        if (
+            data["corrected_arguments"] is not None
+            and not isinstance(data["corrected_arguments"], dict)
+        ):
+            raise ValueError("corrected_arguments must be an object or null.")
+
+        if (
+            not isinstance(data["lessons_applied"], list)
+            or not all(isinstance(item, str) for item in data["lessons_applied"])
+        ):
+            raise ValueError("lessons_applied must be a list of strings.")
 
         return Correction(**data)

@@ -7,9 +7,6 @@ import { api } from "@/lib/api";
 type KnowledgeResult = {
   content?: string;
   text?: string;
-  metadata?: Record<string, unknown>;
-  score?: number;
-  [key: string]: unknown;
 };
 
 export default function KnowledgePage() {
@@ -17,11 +14,12 @@ export default function KnowledgePage() {
   const [results, setResults] = useState<KnowledgeResult[]>([]);
   const [loading, setLoading] = useState(false);
   const [searched, setSearched] = useState(false);
-  const [error, setError] = useState("");
+  const [searchError, setSearchError] = useState("");
 
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [uploading, setUploading] = useState(false);
   const [uploadMessage, setUploadMessage] = useState("");
+  const [uploadError, setUploadError] = useState("");
 
   async function handleSearch(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -30,28 +28,21 @@ export default function KnowledgePage() {
 
     try {
       setLoading(true);
-      setError("");
-      setSearched(false);
+      setSearchError("");
       setResults([]);
+      setSearched(false);
 
       const response = await api.searchKnowledge(query.trim(), 10);
 
       const data = response as {
         results?: KnowledgeResult[];
-        documents?: KnowledgeResult[];
-      } | KnowledgeResult[];
+      };
 
-      const retrieved = Array.isArray(data)
-        ? data
-        : data.results ?? data.documents ?? [];
-
-      setResults(retrieved);
+      setResults(data.results ?? []);
       setSearched(true);
     } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : "Knowledge retrieval failed."
+      setSearchError(
+        err instanceof Error ? err.message : "Search failed."
       );
     } finally {
       setLoading(false);
@@ -63,31 +54,29 @@ export default function KnowledgePage() {
 
     if (!selectedFile) return;
 
+    const form = event.currentTarget;
+
     try {
       setUploading(true);
       setUploadMessage("");
-      setError("");
+      setUploadError("");
 
       const response = await api.ingestDocument(selectedFile) as {
-        status?: string;
         document_name?: string;
         chunks_created?: number;
-        vectors_stored?: number;
         message?: string;
       };
 
       setUploadMessage(
         response.message ??
-        `${response.document_name ?? selectedFile.name} ingested successfully. ${response.chunks_created ?? 0} chunks created.`
+        `${response.document_name ?? selectedFile.name} uploaded successfully.`
       );
 
       setSelectedFile(null);
-      event.currentTarget.reset();
+      form.reset();
     } catch (err) {
-      setError(
-        err instanceof Error
-          ? err.message
-          : "Document ingestion failed."
+      setUploadError(
+        err instanceof Error ? err.message : "Document upload failed."
       );
     } finally {
       setUploading(false);
@@ -95,269 +84,116 @@ export default function KnowledgePage() {
   }
 
   return (
-    <div className={styles.container}>
-      <section className={styles.heading}>
-        <div>
-          <span className={styles.eyebrow}>
-            RETRIEVAL AUGMENTED GENERATION
-          </span>
+    <main className={styles.container}>
 
-          <h1>
-            Knowledge <span>Intelligence.</span>
-          </h1>
+      <header className={styles.heading}>
+        <h1>
+          Knowledge <span>Intelligence.</span>
+        </h1>
+      </header>
 
-          <p>
-            Explore AETHER's knowledge engine through document ingestion,
-            semantic search and source inspection.
-          </p>
-        </div>
-      </section>
+      <section className={styles.panel}>
 
-      <section className={styles.statsGrid}>
-        <article className={styles.statCard}>
-          <span>RETRIEVAL ENGINE</span>
-          <strong>HYBRID</strong>
-          <small>Semantic and keyword retrieval</small>
-        </article>
-
-        <article className={styles.statCard}>
-          <span>EMBEDDING SERVICE</span>
-          <strong>ACTIVE</strong>
-          <small>Knowledge embedding integration</small>
-        </article>
-
-        <article className={styles.statCard}>
-          <span>RESULT LIMIT</span>
-          <strong>10</strong>
-          <small>Maximum results per search</small>
-        </article>
-
-        <article className={styles.statCard}>
-          <span>LAST SEARCH RESULTS</span>
-          <strong>{searched ? results.length : "—"}</strong>
-          <small>Results from latest retrieval</small>
-        </article>
-      </section>
-
-      <section className={styles.storagePanel}>
         <div className={styles.panelHeader}>
-          <div>
-            <span className={styles.eyebrow}>
-              KNOWLEDGE INGESTION
-            </span>
-            <h2>Document Upload</h2>
-          </div>
-
-          <span className={styles.panelBadge}>
-            INGESTION CONSOLE
-          </span>
+          <h2>Document Upload</h2>
         </div>
 
-        <form
-          onSubmit={handleUpload}
-          style={{
-            display: "flex",
-            gap: "12px",
-            flexWrap: "wrap",
-            alignItems: "center",
-          }}
-        >
+        <form className={styles.uploadArea} onSubmit={handleUpload}>
+
           <input
+            className={styles.fileInput}
             type="file"
             accept=".pdf,.docx,.txt,.md"
             onChange={(event) =>
               setSelectedFile(event.target.files?.[0] ?? null)
             }
-            aria-label="Select knowledge document"
-            style={{
-              flex: 1,
-              minWidth: "220px",
-              padding: "13px",
-              background: "#171717",
-              border: "1px solid #49402e",
-              borderRadius: "6px",
-              color: "#eee8dc",
-            }}
+            aria-label="Select document"
           />
 
           <button
             type="submit"
-            className={styles.ingestButton}
+            className={styles.button}
             disabled={uploading || !selectedFile}
           >
-            {uploading ? "INGESTING..." : "↑ INGEST DOCUMENT"}
+            {uploading ? "Uploading..." : "Upload Document"}
           </button>
+
+          {uploadMessage && (
+            <p className={styles.success}>{uploadMessage}</p>
+          )}
+
+          {uploadError && (
+            <p className={styles.error}>{uploadError}</p>
+          )}
+
         </form>
 
-        <p style={{ marginTop: "14px" }}>
-          Supported formats: PDF, DOCX, TXT and Markdown.
-        </p>
-
-        {uploadMessage && (
-          <p style={{ marginTop: "12px" }}>
-            {uploadMessage}
-          </p>
-        )}
       </section>
 
-      <section className={styles.storagePanel}>
-        <div className={styles.panelHeader}>
-          <div>
-            <span className={styles.eyebrow}>
-              KNOWLEDGE RETRIEVAL ENGINE
-            </span>
-            <h2>Semantic Search</h2>
-          </div>
+      <section className={styles.panel}>
 
-          <span className={styles.panelBadge}>
-            RETRIEVAL CONSOLE
-          </span>
+        <div className={styles.panelHeader}>
+          <h2>Search Knowledge</h2>
         </div>
 
-        <form
-          onSubmit={handleSearch}
-          style={{
-            display: "flex",
-            gap: "12px",
-            flexWrap: "wrap",
-          }}
-        >
+        <form className={styles.searchForm} onSubmit={handleSearch}>
+
           <input
+            className={styles.searchInput}
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search your knowledge base..."
-            aria-label="Knowledge search query"
-            style={{
-              flex: "1",
-              minWidth: "220px",
-              padding: "15px",
-              background: "#171717",
-              border: "1px solid #49402e",
-              borderRadius: "6px",
-              color: "#eee8dc",
-              outline: "none",
-            }}
+            placeholder="Search your knowledge..."
+            aria-label="Search knowledge"
           />
 
           <button
             type="submit"
-            className={styles.ingestButton}
+            className={styles.button}
             disabled={loading || !query.trim()}
           >
-            {loading ? "SEARCHING..." : "⌕ SEARCH KNOWLEDGE"}
+            {loading ? "Searching..." : "Search"}
           </button>
+
         </form>
 
-        <p style={{ marginTop: "14px" }}>
-          Queries are processed through AETHER's backend knowledge
-          retrieval pipeline.
-        </p>
       </section>
 
-      <section className={styles.documentsPanel}>
-        <div className={styles.panelHeader}>
-          <div>
-            <span className={styles.eyebrow}>
-              RETRIEVAL OUTPUT
-            </span>
-            <h2>Knowledge Results</h2>
+      {(loading || searched || searchError) && (
+        <section className={styles.panel}>
+
+          <div className={styles.panelHeader}>
+            <h2>Search Results</h2>
           </div>
 
-          <span className={styles.panelBadge}>
-            {results.length} RESULTS
-          </span>
-        </div>
+          <div className={styles.resultsContent}>
 
-        {loading ? (
-          <p>Searching the knowledge base...</p>
-        ) : error ? (
-          <p>{error}</p>
-        ) : !searched ? (
-          <p>
-            Enter a query above to retrieve relevant knowledge.
-          </p>
-        ) : results.length === 0 ? (
-          <p>No relevant knowledge was retrieved for this query.</p>
-        ) : (
-          <div className={styles.retrievalList}>
-            {results.map((result, index) => {
-              const metadata = result.metadata ?? {};
-
-              return (
-                <article
-                  className={styles.retrievalRow}
-                  key={index}
-                  style={{ alignItems: "flex-start" }}
-                >
-                  <div className={styles.retrievalIcon}>
-                    ⌕
-                  </div>
-
-                  <div
-                    className={styles.retrievalInfo}
-                    style={{ minWidth: 0, flex: 1 }}
-                  >
-                    <strong>
-                      {String(
-                        metadata.title ??
-                        metadata.source ??
-                        `Knowledge Result ${index + 1}`
-                      )}
-                    </strong>
-
-                    <p
-                      style={{
-                        whiteSpace: "pre-wrap",
-                        overflowWrap: "anywhere",
-                        marginTop: "10px",
-                      }}
-                    >
-                      {result.content ?? result.text ?? "No content available."}
+            {loading ? (
+              <p className={styles.emptyState}>Searching...</p>
+            ) : searchError ? (
+              <p className={styles.error}>{searchError}</p>
+            ) : results.length === 0 ? (
+              <p className={styles.emptyState}>
+                No matching knowledge found.
+              </p>
+            ) : (
+              <div className={styles.resultsList}>
+                {results.map((result, index) => (
+                  <article className={styles.result} key={index}>
+                    <p>
+                      {result.content ??
+                        result.text ??
+                        "No content available."}
                     </p>
+                  </article>
+                ))}
+              </div>
+            )}
 
-                    {Object.keys(metadata).length > 0 && (
-                      <details style={{ marginTop: "12px" }}>
-                        <summary>Source metadata</summary>
-
-                        <pre
-                          style={{
-                            whiteSpace: "pre-wrap",
-                            overflowWrap: "anywhere",
-                            padding: "12px",
-                            background: "#171717",
-                            color: "#eee8dc",
-                            borderRadius: "6px",
-                            marginTop: "8px",
-                          }}
-                        >
-                          {JSON.stringify(metadata, null, 2)}
-                        </pre>
-                      </details>
-                    )}
-                  </div>
-
-                  {typeof result.score === "number" && (
-                    <div className={styles.retrievalResults}>
-                      <strong>{result.score.toFixed(3)}</strong>
-                      <span>SCORE</span>
-                    </div>
-                  )}
-                </article>
-              );
-            })}
           </div>
-        )}
 
-        <div className={styles.tableFooter}>
-          <span>KNOWLEDGE RETRIEVAL PIPELINE</span>
-          <span>AETHER VECTOR KNOWLEDGE ENGINE</span>
-        </div>
-      </section>
+        </section>
+      )}
 
-      <footer className={styles.footer}>
-        <span>AETHER KNOWLEDGE INTELLIGENCE</span>
-        <span>SEMANTIC RETRIEVAL · VECTOR KNOWLEDGE ENGINE</span>
-      </footer>
-    </div>
+    </main>
   );
 }

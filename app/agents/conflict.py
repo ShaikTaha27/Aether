@@ -1,12 +1,11 @@
 import json
 
-from app.llm.openai_provider import OpenAIProvider
 
 
 class ConflictResolver:
 
-    def __init__(self):
-        self.llm = OpenAIProvider()
+    def __init__(self, infrastructure):
+        self.llm = infrastructure
 
     async def resolve(self, findings: list[dict]) -> dict:
 

@@ -51,7 +51,7 @@ class MemoryRetriever:
 
             semantic_scores = dict(
                 self.vector_search.rank(
-                    query_embedding=query.embedding,
+                    query_embedding=query_embedding,
                     memory_embedding=compatible_embeddings,
                     limit=1000
                 )

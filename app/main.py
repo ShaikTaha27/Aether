@@ -16,11 +16,17 @@ from app.api.routes.evaluation import router as evaluation_router
 from app.api.routes.collaboration import router as collaboration_router
 from app.api.routes.websocket import router as websocket_router
 
+# LLM
+from app.llm.mock_provider import MockLLMProvider
+from app.llm.openai_provider import OpenAIProvider
+
 # AGENTS
 from app.agents.agent import Agent
 from app.agents.registry import AgentRegistry
 from app.agents.runtime import AgentRuntime
 from app.agents.orchestrator import MultiAgentOrchestrator
+from app.agents.specialists import create_specialists
+from app.agents.approval import ApprovalManager
 
 # CORE
 from app.core.config import settings
@@ -40,15 +46,13 @@ from app.Knowledge.storage import KnowledgeStore
 from app.Knowledge.vector_store import KnowledgeVectorStore
 from app.Knowledge.embedding_service import KnowledgeEmbeddingService
 from app.Knowledge.retrieval_pipeline import HybridRetriever
+from app.Knowledge.ingestion import DocumentIngestion
+from app.Knowledge.parser import DocumentParser
+from app.Knowledge.chunking import DocumentChunker
+from app.Knowledge.ingestion_orchestrator import KnowledgeIngestionOrchestrator
 
 # EVALUATION
 from app.evaluation.pipeline import EvaluationPipeline
-
-# GOVERNANCE
-from app.agents.approval import ApprovalManager
-
-# LLM
-from app.llm.openai_provider import OpenAIProvider
 
 # INFRASTRUCTURE
 from app.infrastructure.models import ModelRegistry, ModelConfig
@@ -58,11 +62,6 @@ from app.infrastructure.monitor import InfrastructureMonitor
 from app.infrastructure.rate_limiter import RateLimiter
 from app.infrastructure.cost_tracker import CostTracker
 from app.infrastructure.manager import InfrastructureManager
-
-from app.Knowledge.ingestion import DocumentIngestion
-from app.Knowledge.parser import DocumentParser
-from app.Knowledge.chunking import DocumentChunker
-from app.Knowledge.ingestion_orchestrator import KnowledgeIngestionOrchestrator
 
 
 # ==================================================
@@ -82,6 +81,13 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+# ==================================================
+# GOVERNANCE
+# ==================================================
+
+approval_manager = ApprovalManager()
 
 
 # ==================================================
@@ -109,11 +115,22 @@ default_agent = Agent(
     role="Autonomous Intelligence Agent",
     objective="Execute tasks through autonomous reasoning and tool usage.",
     instructions="You are an autonomous intelligence agent operating inside AETHER.",
+    skills=[
+        "Python",
+        "Backend Development",
+        "System Architecture",
+        "Code Analysis",
+        "Project Research"
+    ],
     tools=["search_project_files"],
+    permissions=["tool.execute"],
     model=settings.OPENAI_MODEL
 )
 
 agent_registry.register(default_agent)
+
+for specialist in create_specialists():
+    agent_registry.register(specialist)
 
 
 # ==================================================
@@ -139,9 +156,10 @@ model_registry.register(
 # ==================================================
 
 openai_provider = OpenAIProvider()
+mock_provider = MockLLMProvider()
 
 provider_manager = ProviderManager(
-    primary_provider=openai_provider
+    primary_provider=mock_provider
 )
 
 
@@ -193,7 +211,7 @@ knowledge_manager = HybridRetriever(
 )
 
 knowledge_ingestion = KnowledgeIngestionOrchestrator(
-    ingestion=DocumentIngestion(),
+    ingestion=DocumentIngestion(store=knowledge_store),
     parser=DocumentParser(),
     chunker=DocumentChunker(),
     store=knowledge_store,
@@ -209,7 +227,8 @@ knowledge_ingestion = KnowledgeIngestionOrchestrator(
 agent_runtime = AgentRuntime(
     agent=default_agent,
     tool_registry=tool_registry,
-    infrastructure=infrastructure
+    infrastructure=infrastructure,
+    approval_manager=approval_manager
 )
 
 
@@ -220,7 +239,8 @@ agent_runtime = AgentRuntime(
 collaboration_manager = MultiAgentOrchestrator(
     agent_registry=agent_registry,
     tool_registry=tool_registry,
-    infrastructure=infrastructure
+    infrastructure=infrastructure,
+    approval_manager=approval_manager
 )
 
 
@@ -228,14 +248,7 @@ collaboration_manager = MultiAgentOrchestrator(
 # EVALUATION
 # ==================================================
 
-evaluator = EvaluationPipeline()
-
-
-# ==================================================
-# GOVERNANCE
-# ==================================================
-
-approval_manager = ApprovalManager()
+evaluator = EvaluationPipeline(infrastructure)
 
 
 # ==================================================

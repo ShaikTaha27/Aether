@@ -1,51 +1,43 @@
 import json
 
-from app.llm.openai_provider import OpenAIProvider
-
 
 class AgentPlanner:
 
     MAX_ATTEMPTS = 2
 
-    def __init__(self):
-        self.llm = OpenAIProvider()
+    def __init__(self, infrastructure):
+        self.infrastructure = infrastructure
 
     async def plan(self, objective: str) -> list[dict]:
+
+        if not isinstance(objective, str) or not objective.strip():
+            raise ValueError("Objective must be a non-empty string.")
 
         messages = [
             {
                 "role": "system",
                 "content": (
-                    "Your are AETHER's planning engine.\n\n"
-
+                    "You are AETHER's planning engine.\n\n"
                     "Decompose the objective into actionable tasks.\n"
                     "Think about prerequisites and dependencies.\n"
-                    "Keep tasks specific, independently verifiable,"
+                    "Keep tasks specific, independently verifiable, "
                     "and logically ordered.\n\n"
-
                     "Every task must contain:\n"
                     "- id: unique positive integer\n"
                     "- description: actionable instruction\n"
-                    "- status: 'pending\n"
+                    "- status: 'pending'\n"
                     "- depends_on: list of prerequisite task IDs\n"
-                    "- completion_criteria: measurable condition"
+                    "- completion_criteria: measurable condition "
                     "for considering the task complete\n\n"
-
                     "Rules:\n"
                     "- Do not create redundant tasks.\n"
-                    "- Do not create unnecessary task.\n"
+                    "- Do not create unnecessary tasks.\n"
                     "- Every dependency must reference another task.\n"
                     "- Tasks without prerequisites use an empty list.\n"
                     "- Dependencies must not form cycles.\n"
-                    "- produce enoug detail to execute the objective.\n\n"
-
+                    "- Produce enough detail to execute the objective.\n\n"
                     "Return JSON with a single 'tasks' array."
-
-
-
                 )
-
-                
             },
             {
                 "role": "user",
@@ -54,7 +46,6 @@ class AgentPlanner:
         ]
 
         return await self.plan_from_messages(messages)
-
 
     # PLAN VALIDATION
 
@@ -66,20 +57,20 @@ class AgentPlanner:
 
         task_ids = set()
 
+        required_fields = {
+            "id",
+            "description",
+            "status",
+            "depends_on",
+            "completion_criteria"
+        }
+
         for task in tasks:
 
             if not isinstance(task, dict):
                 raise ValueError("Every task must be an object.")
 
-            required = {
-                "id",
-                "description",
-                "status",
-                "depends_on",
-                "completion_criteria"
-            }
-
-            missing = required - task.keys()
+            missing = required_fields - task.keys()
 
             if missing:
                 raise ValueError(
@@ -93,17 +84,29 @@ class AgentPlanner:
                 or isinstance(task_id, bool)
                 or task_id <= 0
             ):
-                raise ValueError("Task IDs must be positive integers.")
+                raise ValueError(
+                    "Task IDs must be positive integers."
+                )
 
             if task_id in task_ids:
-                raise ValueError(f"Duplicate task ID: {task_id}")
+                raise ValueError(
+                    f"Duplicate task ID: {task_id}"
+                )
 
             task_ids.add(task_id)
 
-            if not isinstance(task["description"], str) or not task["description"].strip():
-                raise ValueError(f"Task {task_id} has no description.")
+            if (
+                not isinstance(task["description"], str)
+                or not task["description"].strip()
+            ):
+                raise ValueError(
+                    f"Task {task_id} has no description."
+                )
 
-            if not isinstance(task["completion_criteria"], str) or not task["completion_criteria"].strip():
+            if (
+                not isinstance(task["completion_criteria"], str)
+                or not task["completion_criteria"].strip()
+            ):
                 raise ValueError(
                     f"Task {task_id} has no completion criteria."
                 )
@@ -113,14 +116,32 @@ class AgentPlanner:
                     f"Task {task_id} must initially be pending."
                 )
 
-            if not isinstance(task["depends_on"], list):
+            dependencies = task["depends_on"]
+
+            if not isinstance(dependencies, list):
                 raise ValueError(
                     f"Task {task_id} dependencies must be a list."
                 )
 
-            if len(task["depends_on"]) != len(set(task["depends_on"])):
+            for dependency in dependencies:
+
+                if (
+                    not isinstance(dependency, int)
+                    or isinstance(dependency, bool)
+                    or dependency <= 0
+                ):
+                    raise ValueError(
+                        f"Task {task_id} contains an invalid dependency ID."
+                    )
+
+            if len(dependencies) != len(set(dependencies)):
                 raise ValueError(
                     f"Task {task_id} contains duplicate dependencies."
+                )
+
+            if task_id in dependencies:
+                raise ValueError(
+                    f"Task {task_id} depends on itself."
                 )
 
         for task in tasks:
@@ -133,10 +154,7 @@ class AgentPlanner:
                         f"unknown dependency {dependency}."
                     )
 
-                if dependency == task["id"]:
-                    raise ValueError(
-                        f"Task {task['id']} depends on itself."
-                    )
+        return True
 
     # DEPENDENCY RESOLUTION
 
@@ -148,13 +166,14 @@ class AgentPlanner:
             for task in tasks
         }
 
-        ordered = []
         completed = set()
+        ordered = []
 
         while len(ordered) < len(tasks):
 
             ready_tasks = [
-                task for task in tasks
+                task
+                for task in tasks
                 if task["id"] not in completed
                 and all(
                     dependency in completed
@@ -168,44 +187,44 @@ class AgentPlanner:
                 )
 
             for task in ready_tasks:
+
                 ordered.append(task)
                 completed.add(task["id"])
 
         return ordered
 
+    # PLAN REVISION
 
     async def revise_plan(
-            self,
-            objective: str,
-            current_plan: list[dict],
-            completed_tasks: list[dict],
-            execution_context: dict
-
+        self,
+        objective: str,
+        current_plan: list[dict],
+        completed_tasks: list[dict],
+        execution_context: dict
     ) -> list[dict]:
 
         messages = [
             {
                 "role": "system",
                 "content": (
-                    "Your are AETHER's adaptive planning engine.\n\n"
-                    "Revise the execution plan using the latest execution"
+                    "You are AETHER's adaptive planning engine.\n\n"
+                    "Revise the execution plan using the latest execution "
                     "context.\n\n"
                     "Rules:\n"
                     "- Preserve all completed tasks exactly.\n"
                     "- Do not repeat completed work.\n"
                     "- Adapt unfinished tasks when necessary.\n"
-                    "- Introduce new tasks when requried.\n"
+                    "- Introduce new tasks when required.\n"
                     "- Maintain valid task dependencies.\n"
                     "- Use unique positive integer task IDs.\n"
-                    "- All returned tasks must initially have"
+                    "- All returned tasks must initially have "
                     "status 'pending'.\n"
-                    "- Include completed tasks in teh returned plan"
-                    "with their original IDs and description.\n"
-                    "- Ensure the revised plan achieves the orignal"
+                    "- Include completed tasks in the returned plan "
+                    "with their original IDs and descriptions.\n"
+                    "- Ensure the revised plan achieves the original "
                     "objective.\n\n"
                     "Use the same task structure as the original planner.\n"
                     "Return JSON with a single 'tasks' array."
-
                 )
             },
             {
@@ -215,8 +234,7 @@ class AgentPlanner:
                     "current_plan": current_plan,
                     "completed_tasks": completed_tasks,
                     "execution_context": execution_context
-
-                }, default = str)
+                }, default=str)
             }
         ]
 
@@ -227,31 +245,55 @@ class AgentPlanner:
             for task in completed_tasks
         }
 
+        revised_ids = {
+            task["id"]
+            for task in revised_tasks
+        }
+
+        missing_completed = set(completed_map) - revised_ids
+
+        if missing_completed:
+            raise ValueError(
+                f"Revised plan omitted completed tasks: "
+                f"{missing_completed}"
+            )
+
         for task in revised_tasks:
+
             if task["id"] in completed_map:
                 task.update(completed_map[task["id"]])
 
         return revised_tasks
 
-    async def plan_from_messages(self, messages: list[dict]) -> list[dict]:
+    # PLAN GENERATION
+
+    async def plan_from_messages(
+        self,
+        messages: list[dict]
+    ) -> list[dict]:
 
         for attempt in range(self.MAX_ATTEMPTS):
 
-            response = await self.llm.generate(
+            response = await self.infrastructure.generate(
                 messages,
                 response_format={"type": "json_object"}
             )
 
-            content = response.choices[0].messages.content
+            content = response.choices[0].message.content
 
             if not content:
-                raise ValueError("Planner returned an empty response.")
+                raise ValueError(
+                    "Planner returned an empty response."
+                )
 
             try:
+
                 result = json.loads(content)
 
-                if not isinstance(result,dict):
-                    raise ValueError("Plan must be a JSON object.")
+                if not isinstance(result, dict):
+                    raise ValueError(
+                        "Plan must be a JSON object."
+                    )
 
                 tasks = result.get("tasks")
 
@@ -261,7 +303,7 @@ class AgentPlanner:
 
             except (json.JSONDecodeError, ValueError, TypeError) as error:
 
-                if attempt == self.MAX_ATTEMPTS -1:
+                if attempt == self.MAX_ATTEMPTS - 1:
                     raise ValueError(
                         f"Planning failed validation: {error}"
                     ) from error
@@ -279,4 +321,6 @@ class AgentPlanner:
                     )
                 })
 
-            raise RuntimeError("Planner exhausted its attempts.")
+        raise RuntimeError(
+            "Planner exhausted its attempts."
+        )
