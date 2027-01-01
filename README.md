@@ -1,179 +1,216 @@
 # AETHER
 ### Autonomous Intelligence & Operations Platform
 
-AETHER is a custom-built autonomous multi-agent intelligence platform designed to plan, execute, coordinate, and evaluate complex tasks through specialised AI agents.
+AETHER is an autonomous multi-agent intelligence platform built to plan, execute, coordinate, and evaluate complex tasks through specialised AI agents.
 
-Built around a modular agent architecture, AETHER combines autonomous execution, multi-agent collaboration, knowledge retrieval, persistent memory, tool governance, and human approval workflows into a unified intelligence platform.
+The platform combines a custom agent runtime, multi-agent orchestration, knowledge retrieval, persistent memory, controlled tool execution, and human-in-the-loop governance within a unified command centre.
+
+Designed with modularity and extensibility at its core, AETHER provides an architecture for building and managing intelligent agents capable of executing structured workflows and collaborating on complex objectives.
 
 ---
 
 ## Application Screenshots
 
-### Knowledge Management
-Document ingestion, knowledge storage, and retrieval.
+### Agent Registry
+Manage specialised agents, their capabilities, and execution responsibilities.
 
-![AETHER Knowledge](screenshots/knowledge.png)
-
-### Agent Memory
-Persistent memory architecture supporting different memory types.
-
-![AETHER Memory](screenshots/memory.png)
+![AETHER Agent Registry](screenshots/agents.png)
 
 ### Multi-Agent Collaboration
-Specialist delegation, shared findings, and collaboration results.
+Coordinate specialist agents, delegate objectives, and consolidate findings.
 
 ![AETHER Collaboration](screenshots/collaboration.png)
 
 ### Execution Monitoring
-Track agent executions and inspect execution outcomes.
+Monitor agent executions and inspect task progress and outcomes.
 
-![AETHER Executions](screenshots/executions.png)
+![AETHER Execution Monitor](screenshots/executions.png)
 
-### Agent Registry
-Manage specialised agents and their capabilities.
+### Knowledge Management
+Manage ingested documents and access the platform's knowledge retrieval capabilities.
 
-![AETHER Agents](screenshots/agents.png)
+![AETHER Knowledge Base](screenshots/knowledge.png)
+
+### Persistent Memory
+Manage structured agent memory across different memory categories.
+
+![AETHER Memory](screenshots/memory.png)
 
 ---
 
-## Core Features
+## Core Capabilities
 
-### Autonomous Agent Runtime
-- Custom agent execution runtime.
+### 1. Autonomous Agent Runtime
+
+A custom execution environment responsible for managing the complete agent lifecycle.
+
 - ReAct-style reasoning and execution loop.
 - Dynamic task planning.
-- Structured decision evaluation.
+- Structured decision-making.
 - Tool selection and execution.
-- Reflection and self-correction mechanisms.
+- Execution state management.
+- Reflection and self-correction.
 - Goal and task verification.
-- Execution limits and timeout handling.
+- Iteration limits and execution timeouts.
 
-### Multi-Agent Orchestration
-- Specialised agents with independent responsibilities.
+### 2. Multi-Agent Orchestration
+
+A coordination layer that enables specialised agents to work together on complex objectives.
+
+- Specialist agent registration.
 - Dynamic task delegation.
-- Independent specialist execution.
+- Independent agent execution.
 - Shared collaboration context.
-- Finding aggregation.
-- Conflict resolution.
+- Cross-agent findings.
+- Conflict detection and resolution.
+- Result aggregation.
 
-### Tool Governance
+### 3. Tool Execution & Governance
+
+A controlled execution environment that manages agent access to external capabilities.
+
 - Centralised tool registry.
-- Permission-based execution.
+- Permission-based access control.
 - Policy evaluation.
 - JSON Schema argument validation.
 - Human approval workflows.
 - Execution auditing.
 - Retry and timeout handling.
 
-### Knowledge Management
-- Document ingestion.
-- Document chunking.
-- Vector retrieval.
+### 4. Knowledge Management
+
+A knowledge subsystem supporting document ingestion, storage, and retrieval.
+
+- Document ingestion and processing.
+- Text extraction and chunking.
+- Vector-based retrieval.
 - Keyword-based retrieval.
 - Hybrid retrieval architecture.
 - Reciprocal Rank Fusion (RRF).
 - Knowledge graph storage.
 
-### Persistent Memory
+### 5. Persistent Agent Memory
+
+A structured memory system supporting different categories of agent knowledge and experience.
+
 - Working memory.
 - Episodic memory.
 - Semantic memory.
 - Procedural memory.
+- Persistent memory storage.
 - Memory retrieval.
 - Importance and confidence policies.
 
-### Evaluation
-- Reasoning evaluation.
+### 6. Evaluation & Verification
+
+Evaluation components designed to assess agent decisions, reasoning, and execution outcomes.
+
+- Decision evaluation.
+- Reasoning quality assessment.
 - Evidence grounding.
 - Goal alignment.
+- Task verification.
 - Execution outcome assessment.
-- Decision quality evaluation.
 
-### Infrastructure Monitoring
-- Execution tracking.
-- Infrastructure monitoring.
+### 7. Infrastructure & Monitoring
+
+Centralised visibility into platform activity and system infrastructure.
+
+- Execution monitoring.
+- Infrastructure status.
 - API health monitoring.
-- WebSocket-based execution updates.
+- Real-time WebSocket communication.
 - Centralised system overview.
 
 ---
 
-## Architecture
+## System Architecture
 
-AETHER separates agent definitions, execution, orchestration, governance, memory, and knowledge into independent components.
+AETHER follows a modular architecture that separates agent management, execution, orchestration, governance, memory, and knowledge retrieval.
 
 ```text
-                    AETHER
-                      |
-          +-----------+-----------+
-          |                       |
-       Frontend                Backend
-          |                       |
-       Next.js                 FastAPI
-          |                       |
-          +-----------+-----------+
-                      |
-                 Orchestrator
-                      |
-          +-----------+-----------+
-          |                       |
-    Agent Registry         Collaboration
-          |                 Orchestrator
-          |
-      Agent Runtime
-          |
-    Planning Engine
-          |
-    Decision Engine
-          |
-    Policy Engine
-          |
-     Tool Registry
-          |
-    Tool Execution
-          |
-    +-----+----------+
-    |                |
-  Memory          Knowledge
-    |                |
-  SQLite          Qdrant
-                     |
-                 PostgreSQL
-
-              Approval Manager
+                       AETHER
+                          |
+             +------------+------------+
+             |                         |
+          Frontend                  Backend
+             |                         |
+          Next.js                  FastAPI
+             |                         |
+             +------------+------------+
+                          |
+                     Orchestrator
+                          |
+             +------------+------------+
+             |                         |
+        Agent Registry          Multi-Agent
+                                Orchestrator
+             |
+         Agent Runtime
+             |
+      +------+-------+
+      |              |
+   Planning       Decision
+    Engine         Engine
+      |              |
+      +------+-------+
+             |
+       Policy Engine
+             |
+       Tool Registry
+             |
+      Tool Execution
+             |
+    +--------+---------+
+    |                  |
+ Governance         Infrastructure
+    |                  |
+ Approval           Monitoring
+ Manager
+    |
+    +----------------------+
+                           |
+                 +---------+---------+
+                 |                   |
+              Memory             Knowledge
+                 |                   |
+              SQLite              Qdrant
+                                     |
+                                 PostgreSQL
 ```
 
-### Execution Lifecycle
+### Agent Execution Lifecycle
 
-1. A task enters through the API.
-2. The orchestrator selects an appropriate execution path.
-3. The agent runtime receives the task.
-4. The planning engine generates an execution plan.
-5. The decision engine determines the next action.
-6. Tool requests pass through policy and permission checks.
-7. Protected operations request human approval.
-8. Tool results are returned to the runtime.
-9. Execution evidence is evaluated.
-10. The final result is returned to the application.
+1. **Task Submission** — An objective enters the platform through the API.
+2. **Orchestration** — The orchestrator determines the appropriate execution path.
+3. **Agent Selection** — An agent runtime is selected from the registry.
+4. **Planning** — The agent develops a structured execution plan.
+5. **Decision Making** — The runtime determines whether to continue, execute a tool, replan, or complete the task.
+6. **Policy Evaluation** — Tool requests are checked against permissions and execution policies.
+7. **Approval** — Protected operations enter the human approval workflow.
+8. **Execution** — Approved tools execute and return observations.
+9. **Evaluation** — Execution evidence is assessed against the objective.
+10. **Completion** — Results are returned and recorded.
 
 ---
 
 ## Technology Stack
 
-| Layer | Technology |
+| Category | Technology |
 |---|---|
-| Frontend | Next.js |
-| UI Framework | React |
-| Language | TypeScript |
+| Frontend Framework | Next.js |
+| UI Library | React |
+| Frontend Language | TypeScript |
 | Styling | Tailwind CSS |
-| Backend | Python |
+| Backend Language | Python |
 | API Framework | FastAPI |
 | Agent Architecture | Custom Multi-Agent Runtime |
-| Vector Database | Qdrant |
 | Relational Database | PostgreSQL |
+| Vector Database | Qdrant |
 | Memory Storage | SQLite |
-| Retrieval | Hybrid Search, RRF |
-| Communication | REST API, WebSockets |
+| Retrieval Architecture | Hybrid Search, RRF |
+| Real-Time Communication | WebSockets |
+| API Architecture | REST |
 
 ---
 
@@ -201,39 +238,46 @@ AETHER/
 │   ├── memory/
 │   ├── knowledge/
 │   ├── tools/
+│   │
 │   └── main.py
 │
 ├── frontend/
+│
 ├── screenshots/
+│   ├── agents.png
+│   ├── collaboration.png
+│   ├── executions.png
+│   ├── knowledge.png
+│   └── memory.png
+│
 ├── data/
+│
 └── README.md
 ```
 
 ---
 
-## LLM Integration
+## Design Principles
 
-AETHER uses an LLM provider architecture to separate model communication from agent execution.
+**Modular Architecture**
 
-A mock provider is included for deterministic local development and testing.
+Independent components with clearly defined responsibilities and interfaces.
 
-Live model reasoning requires configuring a supported LLM provider and supplying the appropriate API credentials through environment variables.
+**Controlled Autonomy**
 
----
+Agent execution operates within permission boundaries, policies, and approval requirements.
 
-## Engineering Principles
+**Separation of Concerns**
 
-- **Modularity:** Independent components with defined responsibilities.
-- **Separation of concerns:** Reasoning, execution, orchestration, and governance operate as distinct layers.
-- **Controlled autonomy:** Agents operate within permission and policy boundaries.
-- **Observability:** Execution activity and infrastructure state are exposed through the command centre.
-- **Extensibility:** Agents, tools, and capabilities can be added independently.
+Reasoning, planning, orchestration, execution, and governance are handled by dedicated components.
 
----
+**Extensibility**
 
-## Project Status
+The architecture supports additional agents, tools, providers, and capabilities.
 
-AETHER is an actively developed engineering project bringing together autonomous agent execution, multi-agent coordination, knowledge retrieval, persistent memory, tool governance, and execution monitoring.
+**Observability**
+
+Execution activity, agent state, and infrastructure information are accessible through a centralised interface.
 
 ---
 
@@ -242,3 +286,7 @@ AETHER is an actively developed engineering project bringing together autonomous
 **Shaik Taha**
 
 GitHub: [ShaikTaha27](https://github.com/ShaikTaha27)
+
+---
+
+*Built as an independent engineering project exploring autonomous systems, multi-agent architecture, and intelligent operations.*
