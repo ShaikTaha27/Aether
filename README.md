@@ -182,16 +182,16 @@ AETHER follows a modular architecture that separates agent management, execution
 
 ### Agent Execution Lifecycle
 
-1. **Task Submission** — An objective enters the platform through the API.
-2. **Orchestration** — The orchestrator determines the appropriate execution path.
-3. **Agent Selection** — An agent runtime is selected from the registry.
-4. **Planning** — The agent develops a structured execution plan.
-5. **Decision Making** — The runtime determines whether to continue, execute a tool, replan, or complete the task.
-6. **Policy Evaluation** — Tool requests are checked against permissions and execution policies.
-7. **Approval** — Protected operations enter the human approval workflow.
-8. **Execution** — Approved tools execute and return observations.
-9. **Evaluation** — Execution evidence is assessed against the objective.
-10. **Completion** — Results are returned and recorded.
+1. **Task Submission:** An objective enters the platform through the API.
+2. **Orchestration:** The orchestrator determines the appropriate execution path.
+3. **Agent Selection:** An agent runtime is selected from the registry.
+4. **Planning:** The agent develops a structured execution plan.
+5. **Decision Making:** The runtime determines whether to continue, execute a tool, replan, or complete the task.
+6. **Policy Evaluation:** Tool requests are checked against permissions and execution policies.
+7. **Approval:** Protected operations enter the human approval workflow.
+8. **Execution:** Approved tools execute and return observations.
+9. **Evaluation:** Execution evidence is assessed against the objective.
+10. **Completion:** Results are returned and recorded.
 
 ---
 
