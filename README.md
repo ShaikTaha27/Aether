@@ -11,6 +11,11 @@ Designed with modularity and extensibility at its core, AETHER provides an archi
 
 ## Application Screenshots
 
+### Execution Monitoring
+Monitor agent executions and inspect task progress and outcomes.
+
+![AETHER Execution Monitor](screenshots/executions.png)
+
 ### Persistent Memory
 Manage structured agent memory across different memory categories.
 
@@ -30,11 +35,6 @@ Manage specialised agents, their capabilities, and execution responsibilities.
 Coordinate specialist agents, delegate objectives, and consolidate findings.
 
 ![AETHER Collaboration](screenshots/collaboration.png)
-
-### Execution Monitoring
-Monitor agent executions and inspect task progress and outcomes.
-
-![AETHER Execution Monitor](screenshots/executions.png)
 
 
 ---
