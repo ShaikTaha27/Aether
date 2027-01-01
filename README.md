@@ -11,6 +11,16 @@ Designed with modularity and extensibility at its core, AETHER provides an archi
 
 ## Application Screenshots
 
+### Persistent Memory
+Manage structured agent memory across different memory categories.
+
+![AETHER Memory](screenshots/memory.png)
+
+### Knowledge Management
+Manage ingested documents and access the platform's knowledge retrieval capabilities.
+
+![AETHER Knowledge Base](screenshots/knowledge.png)
+
 ### Agent Registry
 Manage specialised agents, their capabilities, and execution responsibilities.
 
@@ -26,15 +36,6 @@ Monitor agent executions and inspect task progress and outcomes.
 
 ![AETHER Execution Monitor](screenshots/executions.png)
 
-### Knowledge Management
-Manage ingested documents and access the platform's knowledge retrieval capabilities.
-
-![AETHER Knowledge Base](screenshots/knowledge.png)
-
-### Persistent Memory
-Manage structured agent memory across different memory categories.
-
-![AETHER Memory](screenshots/memory.png)
 
 ---
 
